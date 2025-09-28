@@ -1,0 +1,62 @@
+import Home from './pages/Home';
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import 'bootstrap/dist/css/bootstrap.min.css';
+// RẤT QUAN TRỌNG: Import Bootstrap Icons để các icon (bi bi-search, bi-plus...) hiển thị
+import 'bootstrap-icons/font/bootstrap-icons.css'; 
+import './App.css'
+import './styles/custom.css'
+import Login from './pages/Login';
+
+// Component Placeholder cho các trang chưa xây dựng (Tạm thời)
+const Placeholder = ({ title }) => (
+    <div style={{ backgroundColor: '#f0f8ff', minHeight: '100vh', padding: '100px', textAlign: 'center' }}>
+        <h1 className="text-primary">{title}</h1>
+        <p className="lead">Đây là trang placeholder. Cần xây dựng giao diện chi tiết.</p>
+    </div>
+);
+
+const App = () => {
+
+  return (
+    // BrowserRouter bao bọc toàn bộ ứng dụng
+    <Router>
+      <Routes>
+        {/* ---------------------------------- */}
+        {/* I. PUBLIC ROUTES (Truy cập không cần đăng nhập) */}
+        {/* ---------------------------------- */}
+
+        {/* Trang chủ - Landing Page */}
+        <Route path="/" element={<Home />} />
+        
+        {/* Trang Auth - Sắp xây dựng */}
+        <Route path="/login" element={<Login/>} />
+        <Route path="/register" element={<Placeholder title="Trang Đăng Ký" />} />
+        
+        {/* Các trang Điều hướng phụ */}
+        <Route path="/rooms" element={<Placeholder title="Danh sách Phòng Học" />} />
+        <Route path="/documents" element={<Placeholder title="Kho Tài liệu" />} />
+        <Route path="/pricing" element={<Placeholder title="Mua Token & Bảng giá" />} />
+        <Route path="/about" element={<Placeholder title="Về StudyMate" />} />
+        
+        {/* ---------------------------------- */}
+        {/* II. USER ROUTES (Truy cập sau khi đăng nhập) */}
+        {/* ---------------------------------- */}
+
+        {/* Trang Room chi tiết (Sẽ cần bảo vệ bằng Auth Guard sau) */}
+        <Route path="/room/:id" element={<Placeholder title="Phòng Học Nhóm" />} />
+        <Route path="/profile" element={<Placeholder title="Trang Cá Nhân" />} />
+
+        {/* Các trang khác */}
+        <Route path="/contact" element={<Placeholder title="Liên Hệ" />} />
+        <Route path="/terms" element={<Placeholder title="Điều Khoản Dịch Vụ" />} />
+        <Route path="/faq" element={<Placeholder title="Câu hỏi thường gặp" />} />
+        
+        {/* 404 - Not Found */}
+        <Route path="*" element={<Placeholder title="404 - Trang không tồn tại" />} />
+      </Routes>
+    </Router>
+  )
+};
+
+export default App

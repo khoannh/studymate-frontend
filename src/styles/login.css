@@ -1,0 +1,254 @@
+/* ===== LOGIN PAGE STYLES ===== */
+.login-page {
+  background: #ffffff;
+  min-height: 100vh;
+  padding: 0.5rem 0;
+}
+
+.login-card {
+  border-radius: 16px;
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Compact card body for laptop screens */
+.login-card .card-body {
+  padding: 1rem !important;
+}
+
+/* Back to Home Button */
+.back-home-btn {
+  color: var(--gray-600, #718096);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+}
+
+.back-home-btn:hover {
+  color: var(--primary-color, #667eea);
+  text-decoration: none;
+  transform: translateX(-2px);
+}
+
+.login-icon {
+  font-size: 2rem;
+  color: var(--primary-color, #667eea);
+}
+
+.login-title {
+  font-weight: 700;
+  color: var(--gray-800, #2d3748);
+  margin-bottom: 0.1rem;
+}
+
+.login-subtitle {
+  font-size: 0.85rem;
+  margin-bottom: 0;
+}
+
+/* Form Styles */
+.form-label-custom {
+  font-weight: 600;
+  color: var(--gray-700, #4a5568);
+  margin-bottom: 0.15rem;
+  font-size: 0.9rem;
+}
+
+.form-input-custom {
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0.45rem 0.8rem;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+  background: #fff;
+}
+
+.form-input-custom:focus {
+  border-color: var(--primary-color, #667eea);
+  box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+  background: #fff;
+}
+
+/* Password Input */
+.password-input-wrapper {
+  position: relative;
+}
+
+.password-input {
+  padding-right: 40px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: none;
+  color: var(--gray-500, #a0aec0);
+  padding: 0.5rem;
+  z-index: 5;
+}
+
+.password-toggle:hover {
+  color: var(--primary-color, #667eea);
+}
+
+/* Remember checkbox */
+.remember-checkbox .form-check-input:checked {
+  background-color: var(--primary-color, #667eea);
+  border-color: var(--primary-color, #667eea);
+}
+
+.remember-checkbox .form-check-label {
+  font-size: 0.9rem;
+  color: var(--gray-600, #718096);
+}
+
+/* Forgot password link */
+.forgot-link {
+  color: var(--primary-color, #667eea);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.forgot-link:hover {
+  color: var(--primary-dark, #5a6fd8);
+  text-decoration: underline;
+}
+
+/* Login Button */
+.btn-login-primary {
+  background: linear-gradient(135deg, var(--primary-color, #667eea) 0%, var(--secondary-color, #764ba2) 100%);
+  border: none;
+  border-radius: 8px;
+  padding: 0.45rem 1.2rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.btn-login-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  background: linear-gradient(135deg, var(--primary-dark, #5a6fd8) 0%, #6b46a3 100%);
+}
+
+.btn-login-primary:active {
+  transform: translateY(0);
+}
+
+.btn-login-primary:disabled {
+  background: var(--gray-400, #cbd5e0);
+  transform: none;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Divider */
+.divider {
+  position: relative;
+  text-align: center;
+  margin: 0.5rem 0;
+}
+
+.divider::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--gray-300, #e2e8f0);
+}
+
+.divider span {
+  background: rgba(255, 255, 255, 0.95);
+  padding: 0 1rem;
+  color: var(--gray-500, #a0aec0);
+  font-size: 0.9rem;
+  position: relative;
+}
+
+/* Social Buttons */
+.social-btn {
+  border: 2px solid var(--gray-300, #e2e8f0);
+  border-radius: 8px;
+  padding: 0.45rem 0.8rem;
+  font-weight: 500;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+  color: #6c757d;
+}
+
+.social-btn:hover {
+  border-color: var(--primary-color, #667eea);
+  color: var(--primary-color, #667eea);
+  background: rgba(102, 126, 234, 0.05);
+}
+
+/* Google icon specific styling */
+.social-btn .bi-google {
+  color: #4285f4;
+}
+
+/* Register Link */
+.register-link {
+  color: var(--primary-color, #667eea);
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.register-link:hover {
+  color: var(--primary-dark, #5a6fd8);
+  text-decoration: underline;
+}
+
+/* Alert Custom */
+.alert-custom {
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  padding: 0.75rem 1rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .login-page {
+    padding: 1rem 0;
+  }
+  
+  .login-card .card-body {
+    padding: 2rem 1.5rem;
+  }
+  
+  .login-title {
+    font-size: 1.5rem;
+  }
+  
+  .social-btn {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-card .card-body {
+    padding: 1.5rem 1rem;
+  }
+  
+  .login-icon {
+    font-size: 2.5rem;
+  }
+  
+  .login-title {
+    font-size: 1.25rem;
+  }
+}
