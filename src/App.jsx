@@ -7,6 +7,7 @@ import 'bootstrap-icons/font/bootstrap-icons.css';
 import './App.css'
 import './styles/custom.css'
 import Login from './pages/Login';
+import Register from './pages/Register';
 
 // Component Placeholder cho các trang chưa xây dựng (Tạm thời)
 const Placeholder = ({ title }) => (
@@ -31,7 +32,7 @@ const App = () => {
         
         {/* Trang Auth - Sắp xây dựng */}
         <Route path="/login" element={<Login/>} />
-        <Route path="/register" element={<Placeholder title="Trang Đăng Ký" />} />
+        <Route path="/register" element={<Register/>} />
         
         {/* Các trang Điều hướng phụ */}
         <Route path="/rooms" element={<Placeholder title="Danh sách Phòng Học" />} />
