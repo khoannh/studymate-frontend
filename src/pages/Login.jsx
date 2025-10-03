@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { Container, Row, Col, Card, Form, Button, Alert } from 'react-bootstrap';
+import { Container, Row, Col, Card, Form, Button } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import '../styles/login.css';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { useToast } from '../context/ToastContext';
+import { isSuccessResponse } from '../utils/apiHelpers';
 
 const Login = () => {
     const [formData, setFormData] = useState({
@@ -13,6 +15,7 @@ const Login = () => {
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const toast = useToast();
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
@@ -29,22 +32,30 @@ const Login = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setIsLoading(true);
-        setError('');
+    setIsLoading(true);
+    setError('');
 
         try {
             // Validate form
             if (!formData.username || !formData.password) {
                 setError('Please fill in all fields');
+                toast.showToast({ message: 'Please fill in all fields', variant: 'danger', duration: 3000 });
                 return;
             }
 
-            // Call login from context (mocked)
-            if (!login) throw new Error('Auth not available');
-            await login({ username: formData.username, password: formData.password });
+                        // Call login from context (which uses the API service)
+                        if (!login) throw new Error('Auth not available');
+                                    const apiResp = await login({ username: formData.username, password: formData.password });
 
-            // Redirect to home after login
-            navigate('/');
+                                                // apiResp expected: { code, message, result }
+                                                const success = isSuccessResponse(apiResp);
+                                                const message = (apiResp && apiResp.message) || (success ? 'Login successful' : 'Login failed');
+                                                toast.showToast({ message, variant: success ? 'success' : 'danger', duration: 3000 });
+
+                                                if (success) {
+                                                    // delay a little so user sees the toast
+                                                    setTimeout(() => navigate('/'), 700);
+                                                }
 
         } catch (err) {
             setError('Username or password is incorrect');
@@ -79,13 +90,7 @@ const Login = () => {
                                     </p>
                                 </div>
 
-                                {/* Error Alert */}
-                                {error && (
-                                    <Alert variant="danger" className="alert-custom">
-                                        <i className="bi bi-exclamation-triangle me-2"></i>
-                                        {error}
-                                    </Alert>
-                                )}
+                                {/* Toasts are handled globally by ToastProvider */}
 
                                 {/* Login Form */}
                                 <Form onSubmit={handleSubmit}>

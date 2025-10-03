@@ -1,7 +1,22 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { login as apiLogin } from '../services/login';
+import { isSuccessResponse } from '../utils/apiHelpers';
 
 const AuthContext = createContext(null);
+
+// Normalize different backend user shapes into a predictable object
+function normalizeUser(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+
+  const username = raw.username || raw.name || raw.displayName || raw.email || raw.id || 'User';
+  const avatarUrl = raw.avatarUrl || raw.avatar || raw.avatar_url || raw.profileImage || '/assets/default-avatar.svg';
+  // tokens can come in different keys or be embedded inside a wallet object
+  const tokensRaw = raw.tokens ?? raw.tokenCount ?? raw.balance ?? raw.credits ?? (raw.wallet && (raw.wallet.tokens || raw.wallet.balance)) ?? 0;
+  const tokens = Number(tokensRaw) || 0;
+
+  return { ...raw, username, avatarUrl, tokens };
+}
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -10,28 +25,43 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     try {
       const raw = localStorage.getItem('studymate_user');
-      if (raw) setUser(JSON.parse(raw));
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          // normalize stored user shape
+          const normalized = normalizeUser(parsed);
+          setUser(normalized);
+        } catch (e) {
+          setUser(JSON.parse(raw));
+        }
+      }
     } catch (e) {
       // ignore
     }
   }, []);
 
   const login = async ({ username, password }) => {
-    // Simple mock: accept any non-empty username/password
     if (!username || !password) throw new Error('Missing credentials');
+    let apiResp;
+    try {
+      apiResp = await apiLogin({ username, password });
+    } catch (e) {
+      // If apiLogin throws, normalize into API-shaped object
+      apiResp = { code: -2, message: e.message || 'Login failed', result: null };
+    }
 
-    // Simulate API call
-    await new Promise((r) => setTimeout(r, 700));
+    // apiResp expected shape: { code, message, result }
+    if (isSuccessResponse(apiResp)) {
+      const userObj = apiResp.result;
+      if (userObj) {
+        const normalized = normalizeUser(userObj);
+        setUser(normalized);
+        try { localStorage.setItem('studymate_user', JSON.stringify(normalized)); } catch (e) {}
+      }
+    }
 
-    const mockUser = {
-      username,
-      avatarUrl: `https://ui-avatars.com/api/?name=${encodeURIComponent(username)}&background=0ea5e9&color=fff&size=64`,
-      tokens: Math.floor(Math.random() * 500) + 10,
-    };
-
-    setUser(mockUser);
-    try { localStorage.setItem('studymate_user', JSON.stringify(mockUser)); } catch (e) {}
-    return mockUser;
+    // Return full api response so the UI can display message
+    return apiResp;
   };
 
   const logout = () => {
