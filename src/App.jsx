@@ -7,6 +7,9 @@ import 'bootstrap-icons/font/bootstrap-icons.css';
 import './App.css'
 import './styles/custom.css'
 import Login from './pages/Login';
+import AccountPage from "./pages/AccountPage.jsx";
+import UpdateAccountPage from "./pages/UpdateAccountPage.jsx";
+import RenewPasswordPage from "./pages/RenewPasswordPage.jsx";
 
 // Component Placeholder cho các trang chưa xây dựng (Tạm thời)
 const Placeholder = ({ title }) => (
@@ -32,13 +35,15 @@ const App = () => {
         {/* Trang Auth - Sắp xây dựng */}
         <Route path="/login" element={<Login/>} />
         <Route path="/register" element={<Placeholder title="Trang Đăng Ký" />} />
-        
+
         {/* Các trang Điều hướng phụ */}
         <Route path="/rooms" element={<Placeholder title="Danh sách Phòng Học" />} />
         <Route path="/documents" element={<Placeholder title="Kho Tài liệu" />} />
         <Route path="/pricing" element={<Placeholder title="Mua Token & Bảng giá" />} />
         <Route path="/about" element={<Placeholder title="Về StudyMate" />} />
-        
+          <Route path="/update-account" element={<UpdateAccountPage />} />
+          <Route path="/renew-password" element={<RenewPasswordPage />} />
+          <Route path="/account" element={<AccountPage />} />
         {/* ---------------------------------- */}
         {/* II. USER ROUTES (Truy cập sau khi đăng nhập) */}
         {/* ---------------------------------- */}

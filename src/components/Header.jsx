@@ -65,10 +65,12 @@ const Header = () => {
             ) : (
               <div className="d-flex align-items-center gap-3 user-chip">
                 <Image src={user.avatarUrl} roundedCircle width={40} height={40} alt="avatar" />
-                <div className="d-flex flex-column pe-2">
-                  <strong className="user-name">{user.username}</strong>
-                  <small className="text-muted">Tokens: {user.tokens}</small>
-                </div>
+                  <div className="d-flex flex-column pe-2">
+                      <Link to="/account" className="user-name-link">
+                          <strong className="user-name">{user.username}</strong>
+                      </Link>
+                      <small className="text-muted">Tokens: {user.tokens}</small>
+                  </div>
                 <Button variant="outline-secondary" size="sm" onClick={logout}>Logout</Button>
               </div>
             )}
