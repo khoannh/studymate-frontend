@@ -1,120 +1,51 @@
-// account.js
-// Wrapper around backend /account-management endpoints.
-// Uses Vite env variable VITE_API_BASE_URL if provided, otherwise defaults to localhost:8080
+import axios from 'axios';
 
-const API_BASE = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL)
-    ? import.meta.env.VITE_API_BASE_URL
-    : 'http://localhost:8080';
-
-const API_URL = `${API_BASE}/account-management`;
-
-async function handleResponse(res) {
-    let json;
-    try {
-        json = await res.json();
-    } catch (e) {
-        throw new Error('Invalid JSON response from server');
-    }
-
-    if (!res.ok) {
-        const msg = (json && json.message) || res.statusText || 'Request failed';
-        throw new Error(msg);
-    }
-
-    // backend returns ApiResponse { code, message, result }
-    return json?.result ?? json;
+if (typeof import.meta === 'undefined' || !import.meta.env || !import.meta.env.VITE_API_BASE_URL) {
+  throw new Error('VITE_API_BASE_URL is not defined. Please set it in your .env.local or environment.');
 }
 
-// Get all accounts
-export async function getAllAccounts() {
-    const res = await fetch(`${API_URL}/accounts`);
-    return handleResponse(res);
+const API_BASE = import.meta.env.VITE_API_BASE_URL;
+
+function buildHeaders(bearerToken) {
+  const headers = { Accept: 'application/json' };
+  if (bearerToken) headers['Authorization'] = `Bearer ${bearerToken}`;
+  return headers;
 }
 
-// Get one account by ID
-export async function getAccountById(id) {
-    if (!id) throw new Error('Missing account id');
-    const res = await fetch(`${API_URL}/accounts/${id}`);
-    return handleResponse(res);
+/**
+ * getCoin - fetch the current logged-in user's coin/token count
+ * @param {string} bearerToken optional Bearer token for Authorization header
+ * @returns {Promise<object>} normalized API response
+ */
+export async function getCoin(bearerToken) {
+  try {
+    const headers = buildHeaders(bearerToken);
+    const res = await axios.get(`${API_BASE}/account-management/accounts/current/coin`, { headers, timeout: 8000 });
+    return res.data;
+  } catch (err) {
+    if (err.response && err.response.data) return err.response.data;
+    if (err.request) return { code: -1, message: 'No response from server', result: null };
+    return { code: -2, message: err.message || 'Request failed', result: null };
+  }
 }
 
-export async function updateCurrentAccount(payload) {
-    if (!payload) throw new Error('Missing update payload');
-    const token = localStorage.getItem("token");
-    const res = await fetch(`${API_URL}/accounts/current`, {
-        method: 'PUT',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify(payload),
-    });
-    return handleResponse(res);
+/**
+ * getAccountInfo - fetch the current logged-in user's account info
+ * Expects backend endpoint: GET ${API_BASE}/account-management/accounts/current
+ * Returns full account object in result
+ */
+export async function getAccountInfo(bearerToken) {
+  try {
+    const headers = buildHeaders(bearerToken);
+    const res = await axios.get(`${API_BASE}/account-management/accounts/current`, { headers, timeout: 8000 });
+    return res.data;
+  } catch (err) {
+    if (err.response && err.response.data) return err.response.data;
+    if (err.request) return { code: -1, message: 'No response from server', result: null };
+    return { code: -2, message: err.message || 'Request failed', result: null };
+  }
 }
 
-// Ban account
-export async function banAccount(id) {
-    if (!id) throw new Error('Missing account id');
-    const res = await fetch(`${API_URL}/accounts/${id}/ban`, {
-        method: 'PUT',
-    });
-    return handleResponse(res);
-}
+// Future account-related APIs (updateProfile, transactions, etc.) can be added here.
 
-// View current account
-export async function viewCurrentAccount() {
-    const token = localStorage.getItem("token"); // hoặc sessionStorage
-    const res = await fetch(`${API_URL}/accounts/current`, {
-        headers: {
-            'Authorization': `Bearer ${token}`
-        }
-    });
-    return handleResponse(res);
-}
-// renew pass
-export async function renewPassword(payload) {
-    if (!payload || !payload.newPassword) throw new Error('Missing new password');
-    const token = localStorage.getItem("token");
-    const res = await fetch(`${API_URL}/accounts/current/renew-password`, {
-        method: 'PUT',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify(payload), // { newPassword }
-    });
-    return handleResponse(res);
-}
-
-// Upload avatar
-export async function uploadAvatar(file) {
-    if (!file) throw new Error('Missing file');
-    const formData = new FormData();
-    formData.append('file', file);
-
-    const res = await fetch(`${API_URL}/accounts/current/avatar`, {
-        method: 'POST',
-        body: formData,
-    });
-    return handleResponse(res);
-}
-
-// Get avatar (returns Blob)
-export async function getCurrentAvatar() {
-    const res = await fetch(`${API_URL}/accounts/current/avatar`);
-    if (!res.ok) throw new Error('Failed to fetch avatar');
-    return await res.blob();
-}
-
-// Update current account
-
-export default {
-    getAllAccounts,
-    getAccountById,
-    updateCurrentAccount,
-    banAccount,
-    viewCurrentAccount,
-    renewPassword,
-    uploadAvatar,
-    getCurrentAvatar,
-};
+export default { getCoin, getAccountInfo };

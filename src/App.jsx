@@ -7,6 +7,7 @@ import 'bootstrap-icons/font/bootstrap-icons.css';
 import './App.css'
 import './styles/custom.css'
 import Login from './pages/Login';
+import Register from './pages/Register';
 import AccountPage from "./pages/AccountPage.jsx";
 import UpdateAccountPage from "./pages/UpdateAccountPage.jsx";
 import RenewPasswordPage from "./pages/RenewPasswordPage.jsx";
@@ -34,6 +35,8 @@ const App = () => {
         
         {/* Trang Auth - Sắp xây dựng */}
         <Route path="/login" element={<Login/>} />
+        <Route path="/register" element={<Register/>} />
+        
         <Route path="/register" element={<Placeholder title="Trang Đăng Ký" />} />
 
         {/* Các trang Điều hướng phụ */}
