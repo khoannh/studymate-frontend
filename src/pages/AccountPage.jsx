@@ -17,7 +17,7 @@ const AccountPage = () => {
             })
             .catch((err) => {
                 console.error("Failed to load account:", err);
-                setError("Không thể tải thông tin tài khoản.");
+                setError("Failed to load account.");
             })
             .finally(() => setLoading(false));
     }, []);
@@ -41,7 +41,7 @@ const AccountPage = () => {
     if (!account) {
         return (
             <Container className="mt-5 text-center">
-                Không có dữ liệu tài khoản.
+                NO DATA FOUND
             </Container>
         );
     }
@@ -61,12 +61,12 @@ const AccountPage = () => {
 
                             <div className="account-actions d-flex gap-2 mt-3">
                                 <Link to="/update-account">
-                                    <Button variant="outline-primary">Cập nhật tài khoản</Button>
+                                    <Button variant="outline-primary">Update account</Button>
                                 </Link>
                                 <Link to="/renew-password">
-                                    <Button variant="outline-secondary">Đổi mật khẩu</Button>
+                                    <Button variant="outline-secondary">Renew password</Button>
                                 </Link>
-                                <Button variant="outline-danger">Đăng xuất</Button>
+                                <Button variant="outline-danger">Logout</Button>
                             </div>
                         </Card.Body>
                     </Card>
