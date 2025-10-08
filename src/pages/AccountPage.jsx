@@ -1,78 +1,148 @@
-import { useEffect, useState } from "react";
-import { Container, Row, Col, Card, Button, Spinner } from "react-bootstrap";
-import { Link } from "react-router-dom";
-import { viewCurrentAccount } from "../services/account";
+import React, { useEffect, useState } from "react";
+import { Card, Button, Form, Spinner } from "react-bootstrap";
+import { useNavigate } from "react-router-dom";
 import "../styles/account.css";
+import { getAccountInfo, updateAvatar, getAvatarBlob } from "../services/account";
 
 const AccountPage = () => {
     const [account, setAccount] = useState(null);
+    const [avatarUrl, setAvatarUrl] = useState("");
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const [uploading, setUploading] = useState(false);
+    const navigate = useNavigate();
+
+    const fetchAccount = async () => {
+        try {
+            const resp = await getAccountInfo();
+            if (resp && (resp.code === 0 || resp.code === 200)) {
+                setAccount(resp.result);
+            }
+        } catch (err) {
+            console.error("Error fetching account:", err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const fetchAvatar = async () => {
+        const blob = await getAvatarBlob();
+        if (blob) {
+            setAvatarUrl(URL.createObjectURL(blob));
+        }
+    };
 
     useEffect(() => {
-        viewCurrentAccount()
-            .then((data) => {
-                console.log("Account API result:", data);
-                setAccount(data);
-            })
-            .catch((err) => {
-                console.error("Failed to load account:", err);
-                setError("Failed to load account.");
-            })
-            .finally(() => setLoading(false));
+        fetchAccount();
+        fetchAvatar();
     }, []);
+
+    const handleAvatarUpload = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        setUploading(true);
+        try {
+            const resp = await updateAvatar(file);
+            if (resp && (resp.code === 0 || resp.code === 200)) {
+                await fetchAvatar();
+            }
+        } catch (err) {
+            console.error("Lỗi upload avatar:", err);
+        } finally {
+            setUploading(false);
+        }
+    };
 
     if (loading) {
         return (
-            <Container className="mt-5 text-center">
+            <div className="account-loading text-center py-5">
                 <Spinner animation="border" />
-            </Container>
-        );
-    }
-
-    if (error) {
-        return (
-            <Container className="mt-5 text-center text-danger">
-                {error}
-            </Container>
-        );
-    }
-
-    if (!account) {
-        return (
-            <Container className="mt-5 text-center">
-                NO DATA FOUND
-            </Container>
+                <p>Đang tải thông tin tài khoản...</p>
+            </div>
         );
     }
 
     return (
-        <Container className="account-page">
-            <Row className="justify-content-center">
-                <Col md={6}>
-                    <Card className="account-card">
-                        <Card.Body>
-                            <div className="account-avatar">
-                                {account.username.charAt(0).toUpperCase()}
+        <div className="account-page">
+            <div className="container py-4">
+                <Card className="account-card shadow">
+                    <div className="d-flex flex-column flex-md-row align-items-center mb-4 account-header">
+                        <div className="position-relative me-md-4 mb-3 mb-md-0">
+                            <div className="avatar-wrapper">
+                                <img
+                                    src={avatarUrl || "/default-avatar.png"}
+                                    onError={(e) => (e.target.src = "/default-avatar.png")}
+                                    alt="Avatar"
+                                    className={`avatar-img rounded-circle border ${uploading ? "opacity-50" : ""}`}
+                                    width={130}
+                                    height={130}
+                                />
+                                {uploading && (
+                                    <div className="avatar-loading">
+                                        <Spinner animation="border" size="sm" />
+                                    </div>
+                                )}
                             </div>
-                            <h3>{account.username}</h3>
-                            <p>{account.email}</p>
-                            <p>{account.fullName}</p>
 
-                            <div className="account-actions d-flex gap-2 mt-3">
-                                <Link to="/update-account">
-                                    <Button variant="outline-primary">Update account</Button>
-                                </Link>
-                                <Link to="/renew-password">
-                                    <Button variant="outline-secondary">Renew password</Button>
-                                </Link>
-                                <Button variant="outline-danger">Logout</Button>
-                            </div>
-                        </Card.Body>
-                    </Card>
-                </Col>
-            </Row>
-        </Container>
+                            <Form.Label
+                                htmlFor="avatar-upload"
+                                className="btn btn-sm btn-outline-primary change-avatar-btn"
+                            >
+                                {uploading ? "Đang tải..." : "Đổi ảnh"}
+                            </Form.Label>
+                            <Form.Control
+                                type="file"
+                                id="avatar-upload"
+                                accept="image/*"
+                                className="d-none"
+                                onChange={handleAvatarUpload}
+                            />
+                        </div>
+
+                        <div className="text-center text-md-start">
+                            <h4 className="account-name">{account?.fullName || account?.username}</h4>
+                            <p className="text-muted mb-1">{account?.email}</p>
+                            <span className="badge bg-gradient-primary px-3 py-2">
+                💰 Coins: {account?.coin ?? "—"}
+              </span>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div className="account-details">
+                        <h5 className="detail-title">Thông tin chi tiết</h5>
+                        <p><strong>Tên tài khoản:</strong> {account?.username}</p>
+                        <p><strong>Email:</strong> {account?.email}</p>
+                        <p><strong>Vai trò:</strong> {account?.roleName}</p>
+                        <p><strong>Trạng thái:</strong> {account?.status}</p>
+                    </div>
+
+                    <div className="d-flex justify-content-end mt-4 gap-2">
+                        <Button
+                            variant="outline-primary"
+                            onClick={() => navigate("/update-account")}
+                            className="btn-action"
+                        >
+                            <i className="bi bi-pencil-square me-1"></i> Cập nhật tài khoản
+                        </Button>
+                        <Button
+                            variant="outline-danger"
+                            onClick={() => navigate("/renew-password")}
+                            className="btn-action"
+                        >
+                            <i className="bi bi-key-fill me-1"></i> Đổi mật khẩu
+                        </Button>
+                        <Button
+                            variant="secondary"
+                            onClick={() => navigate(-1)}
+                            className="btn-back"
+                        >
+                            ⬅️ Quay lại
+                        </Button>
+                    </div>
+                </Card>
+            </div>
+        </div>
     );
 };
 

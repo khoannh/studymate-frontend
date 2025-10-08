@@ -1,123 +1,139 @@
-import { useEffect, useState } from "react";
-import { Container, Row, Col, Card, Button, Spinner, Form, Alert } from "react-bootstrap";
-import { viewCurrentAccount, updateCurrentAccount } from "../services/account";
+import React, { useEffect, useState } from "react";
+import { Card, Button, Form, Spinner, Alert } from "react-bootstrap";
+import { useNavigate } from "react-router-dom";
 import "../styles/account.css";
+import { getAccountInfo, updateCurrentAccount } from "../services/account";
 
 const UpdateAccountPage = () => {
     const [account, setAccount] = useState(null);
+    const [form, setForm] = useState({ fullName: "", email: "" });
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-    const [success, setSuccess] = useState(null);
+    const [saving, setSaving] = useState(false);
+    const [message, setMessage] = useState("");
+    const navigate = useNavigate();
 
     useEffect(() => {
-        viewCurrentAccount()
-            .then((data) => setAccount(data))
-            .catch(() => setError("Không thể tải thông tin tài khoản."))
-            .finally(() => setLoading(false));
+        const fetchData = async () => {
+            const resp = await getAccountInfo();
+            if (resp && (resp.code === 200 || resp.code === 0)) {
+                setAccount(resp.result);
+                setForm({
+                    fullName: resp.result.fullName || "",
+                    email: resp.result.email || "",
+                });
+            }
+            setLoading(false);
+        };
+        fetchData();
     }, []);
+
+    const handleChange = (e) => {
+        setForm({ ...form, [e.target.name]: e.target.value });
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setError(null);
-        setSuccess(null);
+        setSaving(true);
+        setMessage("");
         try {
-            const result = await updateCurrentAccount(account);
-            setAccount(result);
-            setSuccess("Cập nhật tài khoản thành công!");
+            const resp = await updateCurrentAccount(form);
+            if (resp && (resp.code === 200 || resp.code === 0)) {
+                setMessage("Cập nhật tài khoản thành công!");
+            } else {
+                setMessage("Cập nhật thất bại. Vui lòng thử lại!");
+            }
         } catch (err) {
-            setError(err.message || "Lỗi khi cập nhật tài khoản.");
+            setMessage("Có lỗi xảy ra khi cập nhật tài khoản.");
+        } finally {
+            setSaving(false);
         }
     };
 
     if (loading) {
         return (
-            <Container className="mt-5 text-center">
+            <div className="text-center py-5">
                 <Spinner animation="border" />
-            </Container>
-        );
-    }
-
-    if (error && !account) {
-        return (
-            <Container className="mt-5 text-center text-danger">
-                {error}
-            </Container>
-        );
-    }
-
-    if (!account) {
-        return (
-            <Container className="mt-5 text-center">
-                Không có dữ liệu tài khoản.
-            </Container>
+                <p>Đang tải thông tin...</p>
+            </div>
         );
     }
 
     return (
-        <Container className="account-page">
-            <Row className="justify-content-center">
-                <Col md={6}>
-                    <Card className="account-card">
-                        <Card.Body>
-                            <h3 className="mb-3">Cập nhật tài khoản</h3>
+        <div className="account-page">
+            <div className="container py-4">
+                <Card className="account-card shadow-sm p-4">
+                    <h4 className="mb-3 text-center">Cập nhật tài khoản</h4>
+                    {message && (
+                        <Alert
+                            variant={
+                                message.includes("thành công") ? "success" : "danger"
+                            }
+                        >
+                            {message}
+                        </Alert>
+                    )}
+                    <Form onSubmit={handleSubmit}>
+                        <Form.Group className="mb-3">
+                            <Form.Label>Họ và tên</Form.Label>
+                            <Form.Control
+                                type="text"
+                                name="fullName"
+                                value={form.fullName}
+                                onChange={handleChange}
+                                placeholder="Nhập họ và tên"
+                            />
+                        </Form.Group>
 
-                            {error && <Alert variant="danger">{error}</Alert>}
-                            {success && <Alert variant="success">{success}</Alert>}
+                        <Form.Group className="mb-3">
+                            <Form.Label>Email</Form.Label>
+                            <Form.Control
+                                type="email"
+                                name="email"
+                                value={form.email}
+                                onChange={handleChange}
+                                placeholder="Nhập email"
+                            />
+                        </Form.Group>
 
-                            <Form onSubmit={handleSubmit}>
-                                <Form.Group className="mb-3">
-                                    <Form.Label>Username</Form.Label>
-                                    <Form.Control
-                                        type="text"
-                                        value={account.username || ""}
-                                        onChange={(e) =>
-                                            setAccount({ ...account, username: e.target.value })
-                                        }
-                                        required
-                                    />
-                                </Form.Group>
-
-                                <Form.Group className="mb-3">
-                                    <Form.Label>Email</Form.Label>
-                                    <Form.Control
-                                        type="email"
-                                        value={account.email || ""}
-                                        onChange={(e) =>
-                                            setAccount({ ...account, email: e.target.value })
-                                        }
-                                        required
-                                    />
-                                </Form.Group>
-
-                                <Form.Group className="mb-3">
-                                    <Form.Label>Full Name</Form.Label>
-                                    <Form.Control
-                                        type="text"
-                                        value={account.fullName || ""}
-                                        onChange={(e) =>
-                                            setAccount({ ...account, fullName: e.target.value })
-                                        }
-                                    />
-                                </Form.Group>
-
-                                <div className="account-actions d-flex gap-2">
-                                    <Button variant="outline-primary" type="submit">
-                                        Lưu thay đổi
-                                    </Button>
-                                    <Button
-                                        variant="outline-secondary"
-                                        type="reset"
-                                        onClick={() => window.history.back()}
-                                    >
-                                        Hủy
-                                    </Button>
-                                </div>
-                            </Form>
-                        </Card.Body>
-                    </Card>
-                </Col>
-            </Row>
-        </Container>
+                        <div className="d-flex justify-content-end gap-2">
+                            <Button
+                                variant="secondary"
+                                onClick={() => navigate("/account")}
+                                disabled={saving}
+                            >
+                                Quay lại
+                            </Button>
+                            <Button
+                                type="submit"
+                                className="btn-login-primary"
+                                disabled={saving}
+                            >
+                                {saving ? (
+                                    <>
+                                        <Spinner
+                                            as="span"
+                                            animation="border"
+                                            size="sm"
+                                            className="me-2"
+                                        />
+                                        Đang lưu...
+                                    </>
+                                ) : (
+                                    "Lưu thay đổi"
+                                )}
+                            </Button>
+                            <Button
+                                variant="secondary"
+                                onClick={() => navigate("/account")}
+                                disabled={saving}
+                            >
+                                ⬅️ Quay lại
+                            </Button>
+                        </div>
+                    </Form>
+                </Card>
+            </div>
+        </div>
     );
 };
 

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import { Navbar, Container, Button, Nav, Image } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import '../styles/header.css';
@@ -111,14 +111,35 @@ const Header = () => {
                 </Button>
               </>
             ) : (
-              <div className="d-flex align-items-center gap-3 user-chip">
-                <Image src={imgSrc} roundedCircle width={40} height={40} alt="avatar" onError={() => setImgSrc(defaultAvatar)} />
-                <div className="d-flex flex-column pe-2">
-                  <strong className="user-name">{displayName}</strong>
-                  <small className="text-muted">Coins: {loadingCoins ? '...' : coinCount}</small>
+                <div className="d-flex align-items-center gap-3 user-chip">
+                    <Link
+                        to="/account"
+                        className="d-flex align-items-center gap-2 text-decoration-none text-dark"
+                    >
+                        <Image
+                            src={imgSrc}
+                            roundedCircle
+                            width={40}
+                            height={40}
+                            alt="avatar"
+                            onError={() => setImgSrc(defaultAvatar)}
+                        />
+                        <div className="d-flex flex-column pe-2">
+                            <strong className="user-name">{displayName}</strong>
+                            <small className="text-muted">
+                                Coins: {loadingCoins ? '...' : coinCount}
+                            </small>
+                        </div>
+                    </Link>
+
+                    <Button
+                        variant="outline-secondary"
+                        size="sm"
+                        onClick={() => { if (typeof logout === 'function') logout(); }}
+                    >
+                        Logout
+                    </Button>
                 </div>
-                <Button variant="outline-secondary" size="sm" onClick={() => { if (typeof logout === 'function') logout(); }}>Logout</Button>
-              </div>
             )}
           </Nav>
 

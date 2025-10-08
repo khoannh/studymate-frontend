@@ -1,100 +1,146 @@
-import { useState } from "react";
-import { Container, Row, Col, Card, Button, Form, Alert } from "react-bootstrap";
-import { renewPassword } from "../services/account";
+import React, { useState } from "react";
+import { Card, Button, Form, Spinner, Alert } from "react-bootstrap";
+import { useNavigate } from "react-router-dom";
 import "../styles/account.css";
+import { renewPassword } from "../services/account";
 
 const RenewPasswordPage = () => {
-    const [oldPassword, setOldPassword] = useState("");
-    const [newPassword, setNewPassword] = useState("");
-    const [confirmPassword, setConfirmPassword] = useState("");
-    const [error, setError] = useState(null);
-    const [success, setSuccess] = useState(null);
+    const [form, setForm] = useState({
+        oldPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+    });
+    const [saving, setSaving] = useState(false);
+    const [message, setMessage] = useState("");
+    const navigate = useNavigate();
+
+    const handleChange = (e) => {
+        setForm({ ...form, [e.target.name]: e.target.value });
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setError(null);
-        setSuccess(null);
-
-        if (newPassword !== confirmPassword) {
-            setError("Mật khẩu mới và xác nhận không khớp.");
+        if (form.newPassword !== form.confirmPassword) {
+            setMessage("❌ Mật khẩu mới không trùng khớp.");
             return;
         }
 
+        setSaving(true);
+        setMessage("");
         try {
-            await renewPassword({
-                oldPassword,
-                newPassword,
-                confirmNewPassword: confirmPassword,
-            });
-            setSuccess("Đổi mật khẩu thành công!");
-            setOldPassword("");
-            setNewPassword("");
-            setConfirmPassword("");
+            const resp = await renewPassword(
+                {
+                    oldPassword: form.oldPassword,
+                    newPassword: form.newPassword,
+                    confirmNewPassword: form.confirmPassword,
+                },
+                localStorage.getItem("accessToken")
+            );
+
+            if (resp && (resp.code === 200 || resp.code === 0)) {
+                setMessage("✅ Đổi mật khẩu thành công!");
+                setForm({ oldPassword: "", newPassword: "", confirmPassword: "" });
+            } else {
+                setMessage("❌ Đổi mật khẩu thất bại. Kiểm tra lại thông tin!");
+            }
         } catch (err) {
-            setError(err.message || "Lỗi khi đổi mật khẩu.");
+            console.error(err);
+            setMessage("❌ Có lỗi xảy ra khi đổi mật khẩu.");
+        } finally {
+            setSaving(false);
         }
     };
-
     return (
-        <Container className="account-page">
-            <Row className="justify-content-center">
-                <Col md={6}>
-                    <Card className="account-card">
-                        <Card.Body>
-                            <h3 className="mb-3">Đổi mật khẩu</h3>
+        <div className="account-page">
+            <div className="container py-4">
+                <Card className="account-card shadow-sm p-4">
+                    <h4 className="mb-3 text-center">Đổi mật khẩu</h4>
+                    {message && (
+                        <Alert
+                            variant={
+                                message.includes("✅") ? "success" : "danger"
+                            }
+                        >
+                            {message}
+                        </Alert>
+                    )}
 
-                            {error && <Alert variant="danger">{error}</Alert>}
-                            {success && <Alert variant="success">{success}</Alert>}
+                    <Form onSubmit={handleSubmit}>
+                        <Form.Group className="mb-3">
+                            <Form.Label>Mật khẩu cũ</Form.Label>
+                            <Form.Control
+                                type="password"
+                                name="oldPassword"
+                                value={form.oldPassword}
+                                onChange={handleChange}
+                                placeholder="Nhập mật khẩu hiện tại"
+                                required
+                            />
+                        </Form.Group>
 
-                            <Form onSubmit={handleSubmit}>
-                                <Form.Group className="mb-3">
-                                    <Form.Label>Mật khẩu cũ</Form.Label>
-                                    <Form.Control
-                                        type="password"
-                                        value={oldPassword}
-                                        onChange={(e) => setOldPassword(e.target.value)}
-                                        required
-                                    />
-                                </Form.Group>
+                        <Form.Group className="mb-3">
+                            <Form.Label>Mật khẩu mới</Form.Label>
+                            <Form.Control
+                                type="password"
+                                name="newPassword"
+                                value={form.newPassword}
+                                onChange={handleChange}
+                                placeholder="Nhập mật khẩu mới"
+                                required
+                            />
+                        </Form.Group>
 
-                                <Form.Group className="mb-3">
-                                    <Form.Label>Mật khẩu mới</Form.Label>
-                                    <Form.Control
-                                        type="password"
-                                        value={newPassword}
-                                        onChange={(e) => setNewPassword(e.target.value)}
-                                        required
-                                    />
-                                </Form.Group>
+                        <Form.Group className="mb-4">
+                            <Form.Label>Nhập lại mật khẩu mới</Form.Label>
+                            <Form.Control
+                                type="password"
+                                name="confirmPassword"
+                                value={form.confirmPassword}
+                                onChange={handleChange}
+                                placeholder="Xác nhận mật khẩu mới"
+                                required
+                            />
+                        </Form.Group>
 
-                                <Form.Group className="mb-3">
-                                    <Form.Label>Xác nhận mật khẩu mới</Form.Label>
-                                    <Form.Control
-                                        type="password"
-                                        value={confirmPassword}
-                                        onChange={(e) => setConfirmPassword(e.target.value)}
-                                        required
-                                    />
-                                </Form.Group>
-
-                                <div className="account-actions d-flex gap-2">
-                                    <Button variant="outline-primary" type="submit">
-                                        Đổi mật khẩu
-                                    </Button>
-                                    <Button
-                                        variant="outline-secondary"
-                                        type="reset"
-                                        onClick={() => window.history.back()}
-                                    >
-                                        Hủy
-                                    </Button>
-                                </div>
-                            </Form>
-                        </Card.Body>
-                    </Card>
-                </Col>
-            </Row>
-        </Container>
+                        <div className="d-flex justify-content-end gap-2">
+                            <Button
+                                variant="secondary"
+                                onClick={() => navigate("/account")}
+                                disabled={saving}
+                            >
+                                Quay lại
+                            </Button>
+                            <Button
+                                type="submit"
+                                className="btn-login-primary"
+                                disabled={saving}
+                            >
+                                {saving ? (
+                                    <>
+                                        <Spinner
+                                            as="span"
+                                            animation="border"
+                                            size="sm"
+                                            className="me-2"
+                                        />
+                                        Đang đổi...
+                                    </>
+                                ) : (
+                                    "Đổi mật khẩu"
+                                )}
+                            </Button>
+                            <Button
+                                variant="secondary"
+                                onClick={() => navigate("/account")}
+                                disabled={saving}
+                            >
+                                ⬅️ Quay lại
+                            </Button>
+                        </div>
+                    </Form>
+                </Card>
+            </div>
+        </div>
     );
 };
 

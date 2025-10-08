@@ -1,0 +1,21 @@
+.pricing-page {
+    background: #f8fbff;
+}
+
+.package-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border-radius: 1rem;
+}
+
+.package-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1);
+}
+
+.package-card .card-title {
+    font-size: 1.25rem;
+}
+
+.package-card .card-text {
+    font-size: 0.9rem;
+}
