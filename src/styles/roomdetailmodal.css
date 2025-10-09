@@ -1,0 +1,77 @@
+.room-detail-modal .modal-content {
+  border: none;
+  border-radius: 1.25rem;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+  background: #ffffff;
+  transition: transform 0.2s ease;
+}
+
+.room-detail-modal .modal-content:hover {
+  transform: translateY(-2px);
+}
+
+.room-detail-modal .modal-header .btn-close {
+  background-color: #f1f1f1;
+  border-radius: 50%;
+  opacity: 1;
+}
+
+.room-detail-modal .modal-body {
+  font-size: 0.95rem;
+}
+
+.room-detail-modal h6 {
+  color: #222;
+}
+
+.room-detail-modal .badge {
+  border-radius: 50px;
+  background-color: #eef6ff;
+}
+
+.room-detail-modal .btn {
+  transition: all 0.2s ease-in-out;
+}
+
+.room-detail-modal .btn-primary {
+  background: linear-gradient(90deg, #667eea, #00aaff);
+  border: none;
+}
+
+.room-detail-modal .btn-primary:hover {
+  opacity: 0.9;
+}
+
+.room-detail-modal .btn-outline-secondary:hover {
+  background-color: #f8f9fa;
+}
+
+/* Card effect */
+.room-card {
+  transition: all 0.25s ease-in-out;
+  background: #ffffff;
+  border: 1px solid #eaeaea;
+}
+
+.room-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+.hover-scale:hover {
+  transform: scale(1.02);
+}
+
+.room-card .btn-view {
+  font-weight: 500;
+}
+
+.room-card .btn-join {
+  background: linear-gradient(90deg, #007bff, #00aaff);
+  border: none;
+  font-weight: 500;
+}
+
+.room-card .btn-join:hover {
+  opacity: 0.9;
+}
