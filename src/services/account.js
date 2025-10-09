@@ -1,51 +1,114 @@
-import axios from 'axios';
-
-if (typeof import.meta === 'undefined' || !import.meta.env || !import.meta.env.VITE_API_BASE_URL) {
-  throw new Error('VITE_API_BASE_URL is not defined. Please set it in your .env.local or environment.');
-}
+import axios from "axios";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL;
 
+function getToken() {
+    return (
+        localStorage.getItem("accessToken") ||
+        localStorage.getItem("token") ||
+        sessionStorage.getItem("accessToken") ||
+        ""
+    );
+}
+
 function buildHeaders(bearerToken) {
-  const headers = { Accept: 'application/json' };
-  if (bearerToken) headers['Authorization'] = `Bearer ${bearerToken}`;
-  return headers;
+    const headers = { Accept: "application/json" };
+    const token = bearerToken || getToken();
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+    return headers;
 }
 
-/**
- * getCoin - fetch the current logged-in user's coin/token count
- * @param {string} bearerToken optional Bearer token for Authorization header
- * @returns {Promise<object>} normalized API response
- */
-export async function getCoin(bearerToken) {
-  try {
-    const headers = buildHeaders(bearerToken);
-    const res = await axios.get(`${API_BASE}/account-management/accounts/current/coin`, { headers, timeout: 8000 });
-    return res.data;
-  } catch (err) {
-    if (err.response && err.response.data) return err.response.data;
-    if (err.request) return { code: -1, message: 'No response from server', result: null };
-    return { code: -2, message: err.message || 'Request failed', result: null };
-  }
-}
-
-/**
- * getAccountInfo - fetch the current logged-in user's account info
- * Expects backend endpoint: GET ${API_BASE}/account-management/accounts/current
- * Returns full account object in result
- */
+/** 👤 Lấy thông tin tài khoản hiện tại */
 export async function getAccountInfo(bearerToken) {
-  try {
-    const headers = buildHeaders(bearerToken);
-    const res = await axios.get(`${API_BASE}/account-management/accounts/current`, { headers, timeout: 8000 });
-    return res.data;
-  } catch (err) {
-    if (err.response && err.response.data) return err.response.data;
-    if (err.request) return { code: -1, message: 'No response from server', result: null };
-    return { code: -2, message: err.message || 'Request failed', result: null };
-  }
+    try {
+        const headers = buildHeaders(bearerToken);
+        const res = await axios.get(`${API_BASE}/account-management/accounts/current`, { headers });
+        return res.data;
+    } catch (err) {
+        if (err.response?.data) return err.response.data;
+        return { code: -1, message: err.message, result: null };
+    }
 }
 
-// Future account-related APIs (updateProfile, transactions, etc.) can be added here.
+/** 🖼️ Upload avatar mới (POST) */
+export async function uploadAvatar(file) {
+    try {
+        const headers = buildHeaders();
+        const formData = new FormData();
+        formData.append("file", file);
+        const res = await axios.post(`${API_BASE}/account-management/accounts/current/avatar`, formData, {
+            headers: { ...headers, "Content-Type": "multipart/form-data" },
+        });
+        return res.data;
+    } catch (err) {
+        if (err.response?.data) return err.response.data;
+        return { code: -1, message: "Upload avatar failed", result: null };
+    }
+}
 
-export default { getCoin, getAccountInfo };
+/** ✏️ Update avatar (PUT) */
+export async function updateAvatar(file) {
+    try {
+        const headers = buildHeaders();
+        const formData = new FormData();
+        formData.append("file", file);
+        const res = await axios.put(`${API_BASE}/account-management/accounts/current/avatar`, formData, {
+            headers: { ...headers, "Content-Type": "multipart/form-data" },
+        });
+        return res.data;
+    } catch (err) {
+        if (err.response?.data) return err.response.data;
+        return { code: -1, message: "Update avatar failed", result: null };
+    }
+}
+
+/** 📥 Lấy avatar hiện tại */
+export async function getAvatarBlob() {
+    try {
+        const headers = buildHeaders();
+        const res = await axios.get(`${API_BASE}/account-management/accounts/current/avatar`, {
+            headers,
+            responseType: "blob",
+        });
+        return res.data;
+    } catch (err) {
+        console.warn("Không có avatar:", err);
+        return null;
+    }
+}
+
+/** 💰 Lấy số coin hiện tại của user */
+export async function getCoin(bearerToken) {
+    try {
+        const headers = buildHeaders(bearerToken);
+        const res = await axios.get(`${API_BASE}/account-management/accounts/current/coin`, { headers });
+        return res.data; // backend trả ApiResponse<GetCoinResponse>
+    } catch (err) {
+        if (err.response?.data) return err.response.data;
+        return { code: -1, message: "Get coin failed", result: { coin: 0 } };
+    }
+}
+
+/** 📝 Cập nhật thông tin tài khoản hiện tại */
+export async function updateCurrentAccount(payload, bearerToken) {
+    try {
+        const headers = buildHeaders(bearerToken);
+        const res = await axios.put(`${API_BASE}/account-management/accounts/current`, payload, { headers });
+        return res.data; // ApiResponse<UpdateAccountResponse>
+    } catch (err) {
+        if (err.response?.data) return err.response.data;
+        return { code: -1, message: "Update account failed", result: null };
+    }
+}
+
+/** 🔑 Đổi mật khẩu tài khoản hiện tại */
+export async function renewPassword(payload, bearerToken) {
+    try {
+        const headers = buildHeaders(bearerToken);
+        const res = await axios.put(`${API_BASE}/account-management/accounts/current/renew-password`, payload, { headers });
+        return res.data; // ApiResponse<Void>
+    } catch (err) {
+        if (err.response?.data) return err.response.data;
+        return { code: -1, message: "Renew password failed", result: null };
+    }
+}

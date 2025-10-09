@@ -40,34 +40,45 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
-  const login = async ({ username, password }) => {
-    if (!username || !password) throw new Error('Missing credentials');
-    let apiResp;
-    try {
-      apiResp = await apiLogin({ username, password });
-    } catch (e) {
-      // If apiLogin throws, normalize into API-shaped object
-      apiResp = { code: -2, message: e.message || 'Login failed', result: null };
-    }
+    const login = async ({ username, password }) => {
+        if (!username || !password) throw new Error('Missing credentials');
+        let apiResp;
+        try {
+            apiResp = await apiLogin({ username, password });
+        } catch (e) {
+            apiResp = { code: -2, message: e.message || 'Login failed', result: null };
+        }
 
-    // apiResp expected shape: { code, message, result }
-    if (isSuccessResponse(apiResp)) {
-      const userObj = apiResp.result;
-      if (userObj) {
-        const normalized = normalizeUser(userObj);
-        setUser(normalized);
-        try { localStorage.setItem('studymate_user', JSON.stringify(normalized)); } catch (e) {}
-      }
-    }
+        if (isSuccessResponse(apiResp)) {
+            const userObj = apiResp.result;
+            if (userObj) {
+                // 🧩 Lấy token ra từ response
+                const token = userObj.accessToken || userObj.token || userObj.jwt || userObj.jwtToken;
 
-    // Return full api response so the UI can display message
-    return apiResp;
-  };
+                // Normalize user info (giữ lại các field cần thiết)
+                const normalized = normalizeUser(userObj);
+                setUser(normalized);
 
-  const logout = () => {
-    setUser(null);
-    try { localStorage.removeItem('studymate_user'); } catch (e) {}
-  };
+                try {
+                    localStorage.setItem('studymate_user', JSON.stringify(normalized));
+                    if (token) localStorage.setItem('accessToken', token); // ✅ lưu token riêng biệt
+                } catch (e) {
+                    console.error('Failed to store user or token', e);
+                }
+            }
+        }
+
+        return apiResp;
+    };
+
+
+    const logout = () => {
+        setUser(null);
+        try {
+            localStorage.removeItem('studymate_user');
+            localStorage.removeItem('accessToken');
+        } catch (e) {}
+    };
 
   return (
     <AuthContext.Provider value={{ user, login, logout }}>
