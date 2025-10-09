@@ -1,0 +1,116 @@
+/* ===== ACCOUNT PAGE ===== */
+.account-page {
+    background: linear-gradient(135deg, #f8faff 0%, #eef1ff 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 2rem;
+}
+
+.account-card {
+    max-width: 700px;
+    margin: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    background: #ffffff;
+    padding: 2rem;
+    transition: all 0.3s ease;
+}
+
+.account-card:hover {
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.2);
+    transform: translateY(-2px);
+}
+
+.account-header {
+    text-align: center;
+}
+
+.avatar-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.avatar-img {
+    border: 3px solid #667eea;
+    transition: opacity 0.3s ease, transform 0.2s ease;
+}
+
+.avatar-img:hover {
+    transform: scale(1.03);
+}
+
+.avatar-loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.change-avatar-btn {
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fff;
+    border-radius: 20px;
+    border: 2px solid #667eea;
+    color: #667eea;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.change-avatar-btn:hover {
+    background: #667eea;
+    color: #fff;
+}
+
+.account-name {
+    font-weight: 700;
+    color: #2d3748;
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff;
+}
+
+.detail-title {
+    font-weight: 600;
+    color: #4a5568;
+    margin-bottom: 0.5rem;
+}
+
+/* Buttons */
+.btn-action {
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn-action:hover {
+    transform: translateY(-2px);
+}
+
+.account-loading {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #4a5568;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .account-card {
+        padding: 1.5rem;
+    }
+    .account-name {
+        font-size: 1.25rem;
+    }
+    .change-avatar-btn {
+        font-size: 0.85rem;
+    }
+}
