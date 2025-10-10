@@ -21,7 +21,7 @@ const RenewPasswordPage = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (form.newPassword !== form.confirmPassword) {
-            setMessage("❌ Mật khẩu mới không trùng khớp.");
+            setMessage("Password does not match");
             return;
         }
 
@@ -38,14 +38,14 @@ const RenewPasswordPage = () => {
             );
 
             if (resp && (resp.code === 200 || resp.code === 0)) {
-                setMessage("✅ Đổi mật khẩu thành công!");
+                setMessage("✅ renew password successfully.");
                 setForm({ oldPassword: "", newPassword: "", confirmPassword: "" });
             } else {
-                setMessage("❌ Đổi mật khẩu thất bại. Kiểm tra lại thông tin!");
+                setMessage("❌ renew password failed.");
             }
         } catch (err) {
             console.error(err);
-            setMessage("❌ Có lỗi xảy ra khi đổi mật khẩu.");
+            setMessage("❌ Error when change password");
         } finally {
             setSaving(false);
         }
@@ -54,7 +54,7 @@ const RenewPasswordPage = () => {
         <div className="account-page">
             <div className="container py-4">
                 <Card className="account-card shadow-sm p-4">
-                    <h4 className="mb-3 text-center">Đổi mật khẩu</h4>
+                    <h4 className="mb-3 text-center">renew password</h4>
                     {message && (
                         <Alert
                             variant={
@@ -67,37 +67,37 @@ const RenewPasswordPage = () => {
 
                     <Form onSubmit={handleSubmit}>
                         <Form.Group className="mb-3">
-                            <Form.Label>Mật khẩu cũ</Form.Label>
+                            <Form.Label>Old password</Form.Label>
                             <Form.Control
                                 type="password"
                                 name="oldPassword"
                                 value={form.oldPassword}
                                 onChange={handleChange}
-                                placeholder="Nhập mật khẩu hiện tại"
+                                placeholder="Enter current password"
                                 required
                             />
                         </Form.Group>
 
                         <Form.Group className="mb-3">
-                            <Form.Label>Mật khẩu mới</Form.Label>
+                            <Form.Label>New password</Form.Label>
                             <Form.Control
                                 type="password"
                                 name="newPassword"
                                 value={form.newPassword}
                                 onChange={handleChange}
-                                placeholder="Nhập mật khẩu mới"
+                                placeholder="Enter new password"
                                 required
                             />
                         </Form.Group>
 
                         <Form.Group className="mb-4">
-                            <Form.Label>Nhập lại mật khẩu mới</Form.Label>
+                            <Form.Label>Confirm password</Form.Label>
                             <Form.Control
                                 type="password"
                                 name="confirmPassword"
                                 value={form.confirmPassword}
                                 onChange={handleChange}
-                                placeholder="Xác nhận mật khẩu mới"
+                                placeholder="Confirm password"
                                 required
                             />
                         </Form.Group>
@@ -108,7 +108,7 @@ const RenewPasswordPage = () => {
                                 onClick={() => navigate("/account")}
                                 disabled={saving}
                             >
-                                Quay lại
+                                BACK
                             </Button>
                             <Button
                                 type="submit"
@@ -123,18 +123,11 @@ const RenewPasswordPage = () => {
                                             size="sm"
                                             className="me-2"
                                         />
-                                        Đang đổi...
+                                        Changing...
                                     </>
                                 ) : (
-                                    "Đổi mật khẩu"
+                                    "Change password"
                                 )}
-                            </Button>
-                            <Button
-                                variant="secondary"
-                                onClick={() => navigate("/account")}
-                                disabled={saving}
-                            >
-                                ⬅️ Quay lại
                             </Button>
                         </div>
                     </Form>

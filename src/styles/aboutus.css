@@ -1,0 +1,80 @@
+/* ===== ABOUT US PAGE ===== */
+.aboutus-page {
+    background: linear-gradient(135deg, #f8faff 0%, #eef1ff 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+}
+
+.aboutus-logo {
+    width: 90px;
+    height: auto;
+    filter: drop-shadow(0 2px 6px rgba(102, 126, 234, 0.3));
+}
+
+.aboutus-title {
+    font-weight: 800;
+    color: #2d3748;
+}
+
+.aboutus-title .highlight {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.aboutus-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.15);
+    line-height: 1.7;
+    color: #4a5568;
+    font-size: 1rem;
+}
+
+.section-title {
+    font-weight: 700;
+    color: #667eea;
+    margin-top: 1.2rem;
+}
+
+.aboutus-card ul {
+    list-style: none;
+    padding-left: 1rem;
+}
+
+.aboutus-card ul li::before {
+    content: '•';
+    color: #667eea;
+    margin-right: 0.5rem;
+    font-weight: bold;
+}
+
+.btn-follow {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border: none;
+    border-radius: 10px;
+    padding: 0.6rem 1.5rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-follow:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(102, 126, 234, 0.4);
+}
+
+@media (max-width: 768px) {
+    .aboutus-card {
+        padding: 1.5rem;
+    }
+    .aboutus-title {
+        font-size: 1.6rem;
+    }
+    .aboutus-logo {
+        width: 70px;
+    }
+}

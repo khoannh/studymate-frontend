@@ -12,7 +12,7 @@ import AccountPage from "./pages/AccountPage.jsx";
 import UpdateAccountPage from "./pages/UpdateAccountPage.jsx";
 import RenewPasswordPage from "./pages/RenewPasswordPage.jsx";
 import PricingPage from "./pages/PricingPage.jsx";
-
+import AboutUs from "./pages/AboutUs";
 // Component Placeholder cho các trang chưa xây dựng (Tạm thời)
 const Placeholder = ({ title }) => (
     <div style={{ backgroundColor: '#f0f8ff', minHeight: '100vh', padding: '100px', textAlign: 'center' }}>
@@ -37,7 +37,7 @@ const App = () => {
         {/* Trang Auth - Sắp xây dựng */}
         <Route path="/login" element={<Login/>} />
         <Route path="/register" element={<Register/>} />
-        
+          <Route path="/about" element={<AboutUs />} />
 
 
         {/* Các trang Điều hướng phụ */}
