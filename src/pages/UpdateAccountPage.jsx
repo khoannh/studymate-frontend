@@ -38,12 +38,12 @@ const UpdateAccountPage = () => {
         try {
             const resp = await updateCurrentAccount(form);
             if (resp && (resp.code === 200 || resp.code === 0)) {
-                setMessage("Cập nhật tài khoản thành công!");
+                setMessage("Update account successfully");
             } else {
-                setMessage("Cập nhật thất bại. Vui lòng thử lại!");
+                setMessage("Update account failed");
             }
         } catch (err) {
-            setMessage("Có lỗi xảy ra khi cập nhật tài khoản.");
+            setMessage("error when updating account");
         } finally {
             setSaving(false);
         }
@@ -53,7 +53,7 @@ const UpdateAccountPage = () => {
         return (
             <div className="text-center py-5">
                 <Spinner animation="border" />
-                <p>Đang tải thông tin...</p>
+                <p>loading information</p>
             </div>
         );
     }
@@ -62,11 +62,11 @@ const UpdateAccountPage = () => {
         <div className="account-page">
             <div className="container py-4">
                 <Card className="account-card shadow-sm p-4">
-                    <h4 className="mb-3 text-center">Cập nhật tài khoản</h4>
+                    <h4 className="mb-3 text-center">Update account</h4>
                     {message && (
                         <Alert
                             variant={
-                                message.includes("thành công") ? "success" : "danger"
+                                message.includes("Success") ? "success" : "danger"
                             }
                         >
                             {message}
@@ -80,7 +80,7 @@ const UpdateAccountPage = () => {
                                 name="fullName"
                                 value={form.fullName}
                                 onChange={handleChange}
-                                placeholder="Nhập họ và tên"
+                                placeholder="Fullname"
                             />
                         </Form.Group>
 
@@ -91,7 +91,7 @@ const UpdateAccountPage = () => {
                                 name="email"
                                 value={form.email}
                                 onChange={handleChange}
-                                placeholder="Nhập email"
+                                placeholder="Enter email"
                             />
                         </Form.Group>
 
@@ -116,10 +116,10 @@ const UpdateAccountPage = () => {
                                             size="sm"
                                             className="me-2"
                                         />
-                                        Đang lưu...
+                                        Saving...
                                     </>
                                 ) : (
-                                    "Lưu thay đổi"
+                                    "Saving change"
                                 )}
                             </Button>
                             <Button
@@ -127,7 +127,7 @@ const UpdateAccountPage = () => {
                                 onClick={() => navigate("/account")}
                                 disabled={saving}
                             >
-                                ⬅️ Quay lại
+                                ⬅️ BACK
                             </Button>
                         </div>
                     </Form>
