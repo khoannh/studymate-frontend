@@ -87,6 +87,10 @@ const Header = () => {
               <i className="bi bi-star me-2"></i>
               Mua Token
             </Nav.Link>
+              <Nav.Link as={Link} to="/about" className="nav-link-studystream">
+                  <i className="bi bi-info-circle me-2"></i>
+                  About Us
+              </Nav.Link>
           </Nav>
 
           {/* AUTH SECTION */}
@@ -142,6 +146,7 @@ const Header = () => {
                 </div>
             )}
           </Nav>
+
 
         </Navbar.Collapse>
       </Container>

@@ -27,14 +27,18 @@
     text-align: center;
 }
 
+/* ==== Avatar ==== */
 .avatar-wrapper {
     position: relative;
-    display: inline-block;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 .avatar-img {
     border: 3px solid #667eea;
     transition: opacity 0.3s ease, transform 0.2s ease;
+    object-fit: cover;
 }
 
 .avatar-img:hover {
@@ -48,24 +52,27 @@
     transform: translate(-50%, -50%);
 }
 
+/* Nút đổi ảnh — đặt bên dưới avatar */
 .change-avatar-btn {
-    position: absolute;
-    bottom: -10px;
-    left: 50%;
-    transform: translateX(-50%);
+    position: static;
+    margin-top: 8px;
     background: #fff;
     border-radius: 20px;
     border: 2px solid #667eea;
     color: #667eea;
     font-weight: 500;
+    font-size: 0.85rem;
+    padding: 4px 12px;
     transition: all 0.2s ease;
 }
 
 .change-avatar-btn:hover {
     background: #667eea;
     color: #fff;
+    transform: translateY(-1px);
 }
 
+/* ==== Account info ==== */
 .account-name {
     font-weight: 700;
     color: #2d3748;
@@ -82,7 +89,7 @@
     margin-bottom: 0.5rem;
 }
 
-/* Buttons */
+/* ==== Buttons ==== */
 .btn-action {
     border-radius: 10px;
     font-weight: 600;
@@ -93,6 +100,7 @@
     transform: translateY(-2px);
 }
 
+/* ==== Loading ==== */
 .account-loading {
     height: 100vh;
     display: flex;
@@ -102,7 +110,7 @@
     color: #4a5568;
 }
 
-/* Responsive */
+/* ==== Responsive ==== */
 @media (max-width: 768px) {
     .account-card {
         padding: 1.5rem;
@@ -111,6 +119,7 @@
         font-size: 1.25rem;
     }
     .change-avatar-btn {
-        font-size: 0.85rem;
+        font-size: 0.8rem;
+        padding: 3px 10px;
     }
 }

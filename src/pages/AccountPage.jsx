@@ -46,7 +46,7 @@ const AccountPage = () => {
                 await fetchAvatar();
             }
         } catch (err) {
-            console.error("Lỗi upload avatar:", err);
+            console.error("error upload avatar:", err);
         } finally {
             setUploading(false);
         }
@@ -56,7 +56,7 @@ const AccountPage = () => {
         return (
             <div className="account-loading text-center py-5">
                 <Spinner animation="border" />
-                <p>Đang tải thông tin tài khoản...</p>
+                <p>Loading account information</p>
             </div>
         );
     }
@@ -87,7 +87,7 @@ const AccountPage = () => {
                                 htmlFor="avatar-upload"
                                 className="btn btn-sm btn-outline-primary change-avatar-btn"
                             >
-                                {uploading ? "Đang tải..." : "Đổi ảnh"}
+                                {uploading ? "Uploading" : "Đổi ảnh"}
                             </Form.Label>
                             <Form.Control
                                 type="file"
@@ -110,11 +110,11 @@ const AccountPage = () => {
                     <hr />
 
                     <div className="account-details">
-                        <h5 className="detail-title">Thông tin chi tiết</h5>
-                        <p><strong>Tên tài khoản:</strong> {account?.username}</p>
+                        <h5 className="detail-title">Detail information</h5>
+                        <p><strong>Account name:</strong> {account?.username}</p>
                         <p><strong>Email:</strong> {account?.email}</p>
-                        <p><strong>Vai trò:</strong> {account?.roleName}</p>
-                        <p><strong>Trạng thái:</strong> {account?.status}</p>
+                        <p><strong>Role:</strong> {account?.roleName}</p>
+                        <p><strong>Status:</strong> {account?.status}</p>
                     </div>
 
                     <div className="d-flex justify-content-end mt-4 gap-2">
@@ -123,21 +123,21 @@ const AccountPage = () => {
                             onClick={() => navigate("/update-account")}
                             className="btn-action"
                         >
-                            <i className="bi bi-pencil-square me-1"></i> Cập nhật tài khoản
+                            <i className="bi bi-pencil-square me-1"></i> Update account
                         </Button>
                         <Button
                             variant="outline-danger"
                             onClick={() => navigate("/renew-password")}
                             className="btn-action"
                         >
-                            <i className="bi bi-key-fill me-1"></i> Đổi mật khẩu
+                            <i className="bi bi-key-fill me-1"></i> Renew password
                         </Button>
                         <Button
                             variant="secondary"
                             onClick={() => navigate(-1)}
                             className="btn-back"
                         >
-                            ⬅️ Quay lại
+                            ⬅️ back
                         </Button>
                     </div>
                 </Card>

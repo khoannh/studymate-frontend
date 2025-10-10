@@ -49,6 +49,11 @@
   color: var(--primary-color) !important;
   background: var(--gray-50);
 }
+.nav-link-studystream i.bi-info-circle {
+    color: var(--primary-color);
+    opacity: 0.9;
+}
+
 
 .btn-login {
   border: 1px solid var(--primary-color);
