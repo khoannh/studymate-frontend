@@ -27,8 +27,21 @@ export const getRoomById = async (roomId) => {
 
 export const joinRoom = async (roomId) => {
   try {
-    // endpoint guess: POST /room-management/rooms/{roomId}/join
-    const res = await axios.post(`${API_BASE}/room-management/rooms/${roomId}/join`, {}, { headers: buildAuthHeader() });
+    const res = await axios.post(`${API_BASE}/room-management/room/${roomId}/join`, {}, { headers: buildAuthHeader() });
+    return res.data;
+  } catch (err) {
+    if (err.response && err.response.data) return err.response.data;
+    if (err.request) return { code: -1, message: 'No response from server', result: null };
+    return { code: -2, message: err.message, result: null };
+  }
+};
+
+export const getMyRooms = async ({ page = 0, size = 9 } = {}) => {
+  try {
+    const res = await axios.get(`${API_BASE}/room-management/my-rooms`, {
+      params: { page, size },
+      headers: buildAuthHeader(),
+    });
     return res.data;
   } catch (err) {
     if (err.response && err.response.data) return err.response.data;

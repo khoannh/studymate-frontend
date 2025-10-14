@@ -1,0 +1,99 @@
+.room-sidebar {
+  width: 250px;
+  background-color: #fff;
+  border-right: 1px solid #e9ecef;
+  display: flex;
+  flex-direction: column;
+  height: 100%; /* <— chỉ chiếm đúng chiều cao room-body */
+  padding: 16px 12px;
+  overflow: hidden; /* tránh scroll ngoài */
+}
+
+/* Header (title + search bar) */
+.sidebar-header {
+  margin-bottom: 12px;
+}
+
+.room-search {
+  width: 100%;
+  border: 1px solid #e0e0e0;
+  border-radius: 20px;
+  padding: 8px 12px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.room-search:focus {
+  border-color: #0020d1;
+}
+
+.room-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff #ffffff; /* thumb + track đều trắng */
+}
+
+/* Dành cho Chrome, Edge, Safari */
+.room-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.room-list::-webkit-scrollbar-track {
+  background: #ffffff; /* nền thanh cuộn */
+}
+
+.room-list::-webkit-scrollbar-thumb {
+  background-color: #ffffff; /* phần kéo màu trắng */
+  border-radius: 3px;
+  border: 1px solid #f0f0f0; /* thêm chút viền mờ để dễ nhìn */
+}
+
+
+.room-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid #f0f0f0;
+  cursor: pointer;
+  transition: background-color 0.18s, transform 0.12s;
+}
+
+.room-item:hover {
+  background: rgba(255, 95, 19, 0.08); /* light orange hover */
+  transform: translateX(4px);
+}
+
+.room-item.active {
+  background: #0020d1;
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(0, 32, 209, 0.15);
+}
+
+.room-icon {
+  font-size: 16px;
+}
+
+.room-name {
+  flex: 1 1 auto;
+}
+
+.room-count {
+  font-size: 12px;
+  color: #6c757d;
+}
+
+.loading-indicator {
+  padding: 8px 0;
+  color: #666;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+}

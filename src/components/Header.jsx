@@ -75,9 +75,9 @@ const Header = () => {
           
           {/* NAVBAR LINKS */}
           <Nav className="me-auto">
-            <Nav.Link as={Link} to="/rooms" className="nav-link-studystream">
+            <Nav.Link as={Link} to="/room" className="nav-link-studystream">
               <i className="bi bi-easel me-2"></i>
-              Phòng Học
+              My room
             </Nav.Link>
             <Nav.Link as={Link} to="/documents" className="nav-link-studystream">
               <i className="bi bi-folder me-2"></i>
@@ -85,7 +85,7 @@ const Header = () => {
             </Nav.Link>
             <Nav.Link as={Link} to="/pricing" className="nav-link-studystream">
               <i className="bi bi-star me-2"></i>
-              Mua Token
+              Buy tokens
             </Nav.Link>
               <Nav.Link as={Link} to="/about" className="nav-link-studystream">
                   <i className="bi bi-info-circle me-2"></i>
