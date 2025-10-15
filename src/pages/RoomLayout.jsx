@@ -4,19 +4,21 @@ import Header from '../components/Header';
 import MyRoomSidebar from '../components/MyRoomSidebar';
 import { Button } from 'react-bootstrap';
 import logoImage from '../assets/logo.png';
-import { getRoomById } from '../services/rooms';
+import { getRoomById, leaveRoom } from '../services/rooms';
 import { Spinner } from 'react-bootstrap';
 import { useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useToast } from '../context/ToastContext';
 
 const RoomLayout = () => {
   const [selectedRoom, setSelectedRoom] = useState(null);
   const [loadingRoom, setLoadingRoom] = useState(false);
   const { roomId } = useParams(); // lấy roomId từ URL
   const navigate = useNavigate();
+  const toast = useToast();
 
    const handleSelectRoom = async (id) => {
-    navigate(`/room/${id}`); // ✅ đổi URL khi click
+    navigate(`/room/${id}`); 
   };
 
   // tự động load room khi có roomId trong URL
@@ -41,6 +43,28 @@ const RoomLayout = () => {
 
     fetchRoom();
   }, [roomId]);
+
+  // leave room
+  const handleLeaveRoom = async () => {
+  if (!selectedRoom) return;
+  if (!window.confirm(`Are you sure you want to leave room "${selectedRoom.roomName}"?`)) return;
+
+  try {
+    const res = await leaveRoom(selectedRoom.roomID);
+    if (res.code === 200) {
+  
+      toast.showToast({ message: res.message || 'Left room successfully!', variant: 'success' });
+      setSelectedRoom(null);
+      navigate('/room'); 
+    } else {
+      toast.showToast({ message: res.message || 'Failed to leave room', variant: 'danger' });
+    }
+  } catch (err) {
+    toast.error('Error leaving room');
+    console.error(err);
+  }
+};
+
 
   return (
     <div className="room-container">
@@ -120,7 +144,7 @@ const RoomLayout = () => {
                   {new Date(selectedRoom.createdAt).toLocaleString()}
                 </li>
               </ul>
-              <Button variant="custom-orange" className="w-100 rounded-pill">
+              <Button variant="custom-orange" className="w-100 rounded-pill" onClick={handleLeaveRoom}>
                 Leave Room
               </Button>
             </div>
