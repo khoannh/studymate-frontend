@@ -50,6 +50,20 @@ export const getMyRooms = async ({ page = 0, size = 9 } = {}) => {
   }
 };
 
+export const leaveRoom = async (roomId) => {
+  try {
+    const res = await axios.post(`${API_BASE}/room-management/room/${roomId}/leave`, {}, {
+      headers: buildAuthHeader(),
+    });
+    return res.data;
+  } catch (err) {
+    if (err.response && err.response.data) return err.response.data;
+    if (err.request) return { code: -1, message: 'No response from server', result: null };
+    return { code: -2, message: err.message, result: null };
+  }
+};
+
+
 // helper to attach token if present in localStorage
 function buildAuthHeader() {
   try {
