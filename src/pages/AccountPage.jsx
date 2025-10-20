@@ -1,16 +1,18 @@
 import React, { useEffect, useState } from "react";
-import { Card, Button, Form, Spinner } from "react-bootstrap";
+import { Card, Button, Form, Spinner, Image } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import "../styles/account.css";
+import defaultAvatar from "../assets/default-avatar.svg";
 import { getAccountInfo, updateAvatar, getAvatarBlob } from "../services/account";
 
 const AccountPage = () => {
     const [account, setAccount] = useState(null);
-    const [avatarUrl, setAvatarUrl] = useState("");
+    const [imgSrc, setImgSrc] = useState(defaultAvatar);
     const [loading, setLoading] = useState(true);
     const [uploading, setUploading] = useState(false);
     const navigate = useNavigate();
 
+    // --- Fetch Account Info ---
     const fetchAccount = async () => {
         try {
             const resp = await getAccountInfo();
@@ -24,10 +26,19 @@ const AccountPage = () => {
         }
     };
 
+    // --- Fetch Avatar giống Header ---
     const fetchAvatar = async () => {
-        const blob = await getAvatarBlob();
-        if (blob) {
-            setAvatarUrl(URL.createObjectURL(blob));
+        try {
+            const blob = await getAvatarBlob();
+            if (blob && blob.size > 0) {
+                const url = URL.createObjectURL(blob);
+                setImgSrc(url);
+            } else {
+                setImgSrc(defaultAvatar);
+            }
+        } catch (err) {
+            console.error("Error fetching avatar:", err);
+            setImgSrc(defaultAvatar);
         }
     };
 
@@ -36,6 +47,7 @@ const AccountPage = () => {
         fetchAvatar();
     }, []);
 
+    // --- Upload Avatar ---
     const handleAvatarUpload = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -46,7 +58,7 @@ const AccountPage = () => {
                 await fetchAvatar();
             }
         } catch (err) {
-            console.error("error upload avatar:", err);
+            console.error("Error uploading avatar:", err);
         } finally {
             setUploading(false);
         }
@@ -56,7 +68,7 @@ const AccountPage = () => {
         return (
             <div className="account-loading text-center py-5">
                 <Spinner animation="border" />
-                <p>Loading account information</p>
+                <p>Loading account information...</p>
             </div>
         );
     }
@@ -68,13 +80,14 @@ const AccountPage = () => {
                     <div className="d-flex flex-column flex-md-row align-items-center mb-4 account-header">
                         <div className="position-relative me-md-4 mb-3 mb-md-0">
                             <div className="avatar-wrapper">
-                                <img
-                                    src={avatarUrl || "/default-avatar.png"}
-                                    onError={(e) => (e.target.src = "/default-avatar.png")}
-                                    alt="Avatar"
-                                    className={`avatar-img rounded-circle border ${uploading ? "opacity-50" : ""}`}
+                                <Image
+                                    src={imgSrc}
+                                    roundedCircle
                                     width={130}
                                     height={130}
+                                    alt="Avatar"
+                                    className={`border ${uploading ? "opacity-50" : ""}`}
+                                    onError={() => setImgSrc(defaultAvatar)}
                                 />
                                 {uploading && (
                                     <div className="avatar-loading">
@@ -85,9 +98,9 @@ const AccountPage = () => {
 
                             <Form.Label
                                 htmlFor="avatar-upload"
-                                className="btn btn-sm btn-outline-primary change-avatar-btn"
+                                className="btn btn-sm btn-outline-primary change-avatar-btn mt-2"
                             >
-                                {uploading ? "Uploading" : "Đổi ảnh"}
+                                {uploading ? "Uploading..." : "Đổi ảnh"}
                             </Form.Label>
                             <Form.Control
                                 type="file"
@@ -102,8 +115,8 @@ const AccountPage = () => {
                             <h4 className="account-name">{account?.fullName || account?.username}</h4>
                             <p className="text-muted mb-1">{account?.email}</p>
                             <span className="badge bg-gradient-primary px-3 py-2">
-                💰 Coins: {account?.coin ?? "—"}
-              </span>
+                                💰 Coins: {account?.coin ?? "—"}
+                            </span>
                         </div>
                     </div>
 
@@ -113,8 +126,15 @@ const AccountPage = () => {
                         <h5 className="detail-title">Detail information</h5>
                         <p><strong>Account name:</strong> {account?.username}</p>
                         <p><strong>Email:</strong> {account?.email}</p>
-                        <p><strong>Role:</strong> {account?.roleName}</p>
-                        <p><strong>Status:</strong> {account?.status}</p>
+                        <p><strong>Role:</strong> {account?.role}</p>
+                        <p>
+                            <strong>Status:</strong>{" "}
+                            {account?.isActive ? (
+                                <span className="text-success fw-bold">Active</span>
+                            ) : (
+                                <span className="text-danger fw-bold">Banned</span>
+                            )}
+                        </p>
                     </div>
 
                     <div className="d-flex justify-content-end mt-4 gap-2">
@@ -137,7 +157,7 @@ const AccountPage = () => {
                             onClick={() => navigate(-1)}
                             className="btn-back"
                         >
-                            ⬅️ back
+                            ⬅️ Back
                         </Button>
                     </div>
                 </Card>

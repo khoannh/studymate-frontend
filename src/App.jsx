@@ -14,6 +14,10 @@ import RenewPasswordPage from "./pages/RenewPasswordPage.jsx";
 import PricingPage from "./pages/PricingPage.jsx";
 import AboutUs from "./pages/AboutUs";
 import RoomLayout from './pages/RoomLayout.jsx';
+import TopicManagementPage from "./pages/TopicManagementPage.jsx";
+import PackageManagementPage from "./pages/PackageManagementPage.jsx";
+import CreateReportPage from "./pages/CreateReportPage.jsx";
+import ReportManagementPage from "./pages/ReportManagementPage.jsx";
 // Component Placeholder cho các trang chưa xây dựng (Tạm thời)
 const Placeholder = ({ title }) => (
     <div style={{ backgroundColor: '#f0f8ff', minHeight: '100vh', padding: '100px', textAlign: 'center' }}>
@@ -65,9 +69,13 @@ const App = () => {
         <Route path="/contact" element={<Placeholder title="Liên Hệ" />} />
         <Route path="/terms" element={<Placeholder title="Điều Khoản Dịch Vụ" />} />
         <Route path="/faq" element={<Placeholder title="Câu hỏi thường gặp" />} />
-        
+          <Route path="/admin/topics" element={<TopicManagementPage />} />
+          <Route path="/admin/packages" element={<PackageManagementPage />} />
+          <Route path="/create-report" element={<CreateReportPage />} />
+          <Route path="/admin/reports" element={<ReportManagementPage />} />
         {/* 404 - Not Found */}
         <Route path="*" element={<Placeholder title="404 - Trang không tồn tại" />} />
+
       </Routes>
     </Router>
   )
