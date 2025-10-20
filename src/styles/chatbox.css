@@ -1,0 +1,95 @@
+.chat-box {
+  background: #f9fafb;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* ========== Tin nhắn chung ========== */
+.chat-messages {
+  padding: 10px 15px;
+  overflow-y: auto;
+}
+
+.chat-message {
+  display: flex;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ========== Bong bóng chat ========== */
+.chat-bubble {
+  padding: 10px 14px;
+  border-radius: 16px;
+  max-width: 70%;
+  word-wrap: break-word;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  transition: all 0.2s ease;
+}
+
+/* Tin nhắn của mình */
+.chat-bubble.mine {
+  background-color: #28a745;
+  color: white;
+  border-bottom-right-radius: 4px;
+  margin-left: auto;
+}
+
+/* Tin nhắn của người khác */
+.chat-bubble.other {
+  background-color: #e9ecef;
+  color: #222;
+  border-bottom-left-radius: 4px;
+  margin-right: auto;
+}
+
+/* ========== Tên người gửi ========== */
+.chat-sender {
+  font-weight: 600;
+  font-size: 0.9rem;
+  opacity: 0.9;
+}
+
+/* Nếu là tin nhắn của mình thì hiện "Bạn" màu trắng đậm */
+.chat-bubble.mine .chat-sender {
+  color: #fff;
+}
+
+/* Nếu là người khác thì tô nhẹ màu chủ đạo */
+.chat-bubble.other .chat-sender {
+  color: #2c7be5;
+}
+
+/* ========== Ô nhập ========== */
+.chat-input {
+  border-top: 1px solid #ddd;
+  padding-top: 10px;
+}
+
+.chat-input input {
+  flex: 1;
+  border-radius: 50px;
+  padding: 10px 15px;
+  border: 1px solid #ccc;
+  outline: none;
+}
+
+.chat-input input:focus {
+  border-color: #28a745;
+  box-shadow: 0 0 0 2px rgba(40, 167, 69, 0.2);
+}
+
+
+.emoji-picker {
+  z-index: 1000;
+}
+
+.emoji-btn {
+  font-size: 20px;
+  border: none;
+}

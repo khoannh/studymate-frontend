@@ -27,7 +27,7 @@ export const getRoomById = async (roomId) => {
 
 export const joinRoom = async (roomId) => {
   try {
-    const res = await axios.post(`${API_BASE}/room-management/room/${roomId}/join`, {}, { headers: buildAuthHeader() });
+    const res = await axios.post(`${API_BASE}/room-management/rooms/${roomId}/join`, {}, { headers: buildAuthHeader() });
     return res.data;
   } catch (err) {
     if (err.response && err.response.data) return err.response.data;
@@ -52,7 +52,7 @@ export const getMyRooms = async ({ page = 0, size = 9 } = {}) => {
 
 export const leaveRoom = async (roomId) => {
   try {
-    const res = await axios.post(`${API_BASE}/room-management/room/${roomId}/leave`, {}, {
+    const res = await axios.post(`${API_BASE}/room-management/rooms/${roomId}/leave`, {}, {
       headers: buildAuthHeader(),
     });
     return res.data;
@@ -62,6 +62,22 @@ export const leaveRoom = async (roomId) => {
     return { code: -2, message: err.message, result: null };
   }
 };
+
+export const createRoom = async (roomData) => {
+  try {
+    const res = await axios.post(
+      `${API_BASE}/room-management/room`,
+      roomData,
+      { headers: buildAuthHeader() }
+    );
+    return res.data;
+  } catch (err) {
+    if (err.response && err.response.data) return err.response.data;
+    if (err.request) return { code: -1, message: 'No response from server', result: null };
+    return { code: -2, message: err.message, result: null };
+  }
+};
+
 
 
 // helper to attach token if present in localStorage

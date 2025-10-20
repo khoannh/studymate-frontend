@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { login as apiLogin } from '../services/login';
+// ensure axios interceptor is installed early
+import '../services/api';
 import { isSuccessResponse } from '../utils/apiHelpers';
 
 const AuthContext = createContext(null);
@@ -20,7 +21,6 @@ function normalizeUser(raw) {
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const navigate = useNavigate && undefined; // avoid hook usage here for safety in non-router env
 
   useEffect(() => {
     try {
@@ -40,45 +40,53 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
-    const login = async ({ username, password }) => {
-        if (!username || !password) throw new Error('Missing credentials');
-        let apiResp;
-        try {
-            apiResp = await apiLogin({ username, password });
-        } catch (e) {
-            apiResp = { code: -2, message: e.message || 'Login failed', result: null };
-        }
+  const login = async ({ username, password }) => {
+    if (!username || !password) throw new Error('Missing credentials');
 
-        if (isSuccessResponse(apiResp)) {
-            const userObj = apiResp.result;
-            if (userObj) {
-                // 🧩 Lấy token ra từ response
-                const token = userObj.accessToken || userObj.token || userObj.jwt || userObj.jwtToken;
+    let apiResp;
+    try {
+      apiResp = await apiLogin({ username, password });
+    } catch (e) {
+      apiResp = { code: -2, message: e.message || 'Login failed', result: null };
+    }
 
-                // Normalize user info (giữ lại các field cần thiết)
-                const normalized = normalizeUser(userObj);
-                setUser(normalized);
+    if (!isSuccessResponse(apiResp)) return apiResp;
 
-                try {
-                    localStorage.setItem('studymate_user', JSON.stringify(normalized));
-                    if (token) localStorage.setItem('accessToken', token); // ✅ lưu token riêng biệt
-                } catch (e) {
-                    console.error('Failed to store user or token', e);
-                }
-            }
-        }
+    const userObj = apiResp.result || apiResp;
 
-        return apiResp;
-    };
+    // extract token from common keys
+    const token = userObj.token || userObj.accessToken || userObj.jwt || apiResp.token || apiResp.result?.token || null;
 
+    const normalized = normalizeUser(userObj);
+    if (token) normalized.token = token;
 
-    const logout = () => {
-        setUser(null);
-        try {
-            localStorage.removeItem('studymate_user');
-            localStorage.removeItem('accessToken');
-        } catch (e) {}
-    };
+    setUser(normalized);
+
+    try {
+      localStorage.setItem('studymate_user', JSON.stringify(normalized));
+      if (token) {
+        localStorage.setItem('token', token);
+        localStorage.setItem('accessToken', token);
+        sessionStorage.setItem('accessToken', token);
+      }
+    } catch (e) {
+      console.error('Failed to persist user/token', e);
+    }
+
+    return apiResp;
+  };
+
+  const logout = () => {
+    setUser(null);
+    try {
+      localStorage.removeItem('studymate_user');
+      localStorage.removeItem('token');
+      localStorage.removeItem('accessToken');
+      sessionStorage.removeItem('accessToken');
+    } catch (e) {
+      // ignore
+    }
+  };
 
   return (
     <AuthContext.Provider value={{ user, login, logout }}>
