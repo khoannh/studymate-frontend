@@ -2,11 +2,12 @@ import axios from 'axios';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
 
-// 📨 Lấy danh sách tin nhắn của 1 room
-export const getMessagesByRoom = async (roomId) => {
+// 📨 Lấy danh sách tin nhắn của 1 room với phân trang
+export const getMessagesByRoom = async (roomId, page = 0, size = 10) => {
   try {
     const res = await axios.get(`${API_BASE}/message-management/messages/${roomId}`, {
       headers: buildAuthHeader(),
+      params: { page, size }
     });
     return res.data;
   } catch (err) {

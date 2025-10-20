@@ -83,3 +83,13 @@
   border-color: #28a745;
   box-shadow: 0 0 0 2px rgba(40, 167, 69, 0.2);
 }
+
+
+.emoji-picker {
+  z-index: 1000;
+}
+
+.emoji-btn {
+  font-size: 20px;
+  border: none;
+}
