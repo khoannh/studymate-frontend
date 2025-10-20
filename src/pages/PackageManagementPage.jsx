@@ -7,6 +7,7 @@ import {
     deletePackage,
 } from "../services/package";
 import "../styles/topicManagement.css";
+import Header from "../components/Header"; // 🟢 thêm header vào
 
 const PackageManagementPage = () => {
     const [packages, setPackages] = useState([]);
@@ -113,142 +114,145 @@ const PackageManagementPage = () => {
     }
 
     return (
-        <div className="topic-page">
-            <Card className="topic-card mx-auto shadow">
-                <Card.Body>
-                    <div className="d-flex justify-content-between align-items-center mb-4">
-                        <div>
-                            <h3 className="topic-title mb-0">📦 Package Management</h3>
-                            <p className="topic-subtitle text-muted mb-0">
-                                Create, update and manage all packages easily
-                            </p>
+        <>
+            <Header /> {/* 🟢 thêm header ở đây */}
+            <div className="topic-page">
+                <Card className="topic-card mx-auto shadow">
+                    <Card.Body>
+                        <div className="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <h3 className="topic-title mb-0">📦 Package Management</h3>
+                                <p className="topic-subtitle text-muted mb-0">
+                                    Create, update and manage all packages easily
+                                </p>
+                            </div>
+                            <Button className="btn-add-topic" onClick={() => handleOpenModal()}>
+                                ➕ Add Package
+                            </Button>
                         </div>
-                        <Button className="btn-add-topic" onClick={() => handleOpenModal()}>
-                            ➕ Add Package
-                        </Button>
-                    </div>
 
-                    <div className="table-wrapper">
-                        <Table bordered hover responsive className="topic-table">
-                            <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Name</th>
-                                <th>Description</th>
-                                <th>Token Amount</th>
-                                <th>Price</th>
-                                <th style={{ width: "180px" }}>Actions</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            {packages.length > 0 ? (
-                                packages.map((p) => (
-                                    <tr key={p.id}>
-                                        <td>{p.id}</td>
-                                        <td>{p.name}</td>
-                                        <td>{p.description}</td>
-                                        <td>{p.tokenAmount}</td>
-                                        <td>${p.price?.toFixed(2)}</td>
-                                        <td>
-                                            <Button
-                                                variant="outline-warning"
-                                                size="sm"
-                                                onClick={() => handleOpenModal(p)}
-                                            >
-                                                ✏️ Edit
-                                            </Button>{" "}
-                                            <Button
-                                                variant="outline-danger"
-                                                size="sm"
-                                                onClick={() => handleDelete(p.id)}
-                                            >
-                                                🗑️ Delete
-                                            </Button>
+                        <div className="table-wrapper">
+                            <Table bordered hover responsive className="topic-table">
+                                <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Description</th>
+                                    <th>Token Amount</th>
+                                    <th>Price</th>
+                                    <th style={{ width: "180px" }}>Actions</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {packages.length > 0 ? (
+                                    packages.map((p) => (
+                                        <tr key={p.id}>
+                                            <td>{p.id}</td>
+                                            <td>{p.name}</td>
+                                            <td>{p.description}</td>
+                                            <td>{p.tokenAmount}</td>
+                                            <td>${p.price?.toFixed(2)}</td>
+                                            <td>
+                                                <Button
+                                                    variant="outline-warning"
+                                                    size="sm"
+                                                    onClick={() => handleOpenModal(p)}
+                                                >
+                                                    ✏️ Edit
+                                                </Button>{" "}
+                                                <Button
+                                                    variant="outline-danger"
+                                                    size="sm"
+                                                    onClick={() => handleDelete(p.id)}
+                                                >
+                                                    🗑️ Delete
+                                                </Button>
+                                            </td>
+                                        </tr>
+                                    ))
+                                ) : (
+                                    <tr>
+                                        <td colSpan={6} className="text-center text-muted">
+                                            No packages found
                                         </td>
                                     </tr>
-                                ))
-                            ) : (
-                                <tr>
-                                    <td colSpan={6} className="text-center text-muted">
-                                        No packages found
-                                    </td>
-                                </tr>
-                            )}
-                            </tbody>
-                        </Table>
-                    </div>
-                </Card.Body>
-            </Card>
+                                )}
+                                </tbody>
+                            </Table>
+                        </div>
+                    </Card.Body>
+                </Card>
 
-            {/* Modal */}
-            <Modal show={showModal} onHide={handleCloseModal} centered>
-                <Modal.Header closeButton>
-                    <Modal.Title className="fw-bold">
-                        {editingPackage ? "Edit Package" : "Add Package"}
-                    </Modal.Title>
-                </Modal.Header>
-                <Modal.Body>
-                    <Form>
-                        <Form.Group className="mb-3">
-                            <Form.Label className="form-label-custom">Name</Form.Label>
-                            <Form.Control
-                                name="name"
-                                value={formData.name}
-                                onChange={handleChange}
-                                placeholder="Enter package name"
-                                className="form-input-custom"
-                            />
-                        </Form.Group>
+                {/* Modal */}
+                <Modal show={showModal} onHide={handleCloseModal} centered>
+                    <Modal.Header closeButton>
+                        <Modal.Title className="fw-bold">
+                            {editingPackage ? "Edit Package" : "Add Package"}
+                        </Modal.Title>
+                    </Modal.Header>
+                    <Modal.Body>
+                        <Form>
+                            <Form.Group className="mb-3">
+                                <Form.Label className="form-label-custom">Name</Form.Label>
+                                <Form.Control
+                                    name="name"
+                                    value={formData.name}
+                                    onChange={handleChange}
+                                    placeholder="Enter package name"
+                                    className="form-input-custom"
+                                />
+                            </Form.Group>
 
-                        <Form.Group className="mb-3">
-                            <Form.Label className="form-label-custom">Description</Form.Label>
-                            <Form.Control
-                                as="textarea"
-                                rows={3}
-                                name="description"
-                                value={formData.description}
-                                onChange={handleChange}
-                                placeholder="Enter description"
-                                className="form-input-custom"
-                            />
-                        </Form.Group>
+                            <Form.Group className="mb-3">
+                                <Form.Label className="form-label-custom">Description</Form.Label>
+                                <Form.Control
+                                    as="textarea"
+                                    rows={3}
+                                    name="description"
+                                    value={formData.description}
+                                    onChange={handleChange}
+                                    placeholder="Enter description"
+                                    className="form-input-custom"
+                                />
+                            </Form.Group>
 
-                        <Form.Group className="mb-3">
-                            <Form.Label className="form-label-custom">Token Amount</Form.Label>
-                            <Form.Control
-                                type="number"
-                                name="tokenAmount"
-                                value={formData.tokenAmount}
-                                onChange={handleChange}
-                                placeholder="Enter token amount"
-                                className="form-input-custom"
-                            />
-                        </Form.Group>
+                            <Form.Group className="mb-3">
+                                <Form.Label className="form-label-custom">Token Amount</Form.Label>
+                                <Form.Control
+                                    type="number"
+                                    name="tokenAmount"
+                                    value={formData.tokenAmount}
+                                    onChange={handleChange}
+                                    placeholder="Enter token amount"
+                                    className="form-input-custom"
+                                />
+                            </Form.Group>
 
-                        <Form.Group className="mb-3">
-                            <Form.Label className="form-label-custom">Price</Form.Label>
-                            <Form.Control
-                                type="number"
-                                step="0.01"
-                                name="price"
-                                value={formData.price}
-                                onChange={handleChange}
-                                placeholder="Enter price"
-                                className="form-input-custom"
-                            />
-                        </Form.Group>
-                    </Form>
-                </Modal.Body>
-                <Modal.Footer>
-                    <Button variant="secondary" onClick={handleCloseModal}>
-                        Cancel
-                    </Button>
-                    <Button className="btn-save-topic" onClick={handleSave}>
-                        {editingPackage ? "Save Changes" : "Create Package"}
-                    </Button>
-                </Modal.Footer>
-            </Modal>
-        </div>
+                            <Form.Group className="mb-3">
+                                <Form.Label className="form-label-custom">Price</Form.Label>
+                                <Form.Control
+                                    type="number"
+                                    step="0.01"
+                                    name="price"
+                                    value={formData.price}
+                                    onChange={handleChange}
+                                    placeholder="Enter price"
+                                    className="form-input-custom"
+                                />
+                            </Form.Group>
+                        </Form>
+                    </Modal.Body>
+                    <Modal.Footer>
+                        <Button variant="secondary" onClick={handleCloseModal}>
+                            Cancel
+                        </Button>
+                        <Button className="btn-save-topic" onClick={handleSave}>
+                            {editingPackage ? "Save Changes" : "Create Package"}
+                        </Button>
+                    </Modal.Footer>
+                </Modal>
+            </div>
+        </>
     );
 };
 

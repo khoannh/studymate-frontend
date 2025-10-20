@@ -1,0 +1,8 @@
+.report-table select {
+    transition: 0.2s ease;
+    font-weight: 600;
+}
+
+.report-table select:hover {
+    transform: scale(1.05);
+}

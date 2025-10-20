@@ -112,3 +112,15 @@ export async function renewPassword(payload, bearerToken) {
         return { code: -1, message: "Renew password failed", result: null };
     }
 }
+
+/** 🚫 Ban tài khoản (chỉ admin, dùng username thay vì id) */
+export async function banAccount(username, bearerToken) {
+    try {
+        const headers = buildHeaders(bearerToken);
+        const res = await axios.put(`${API_BASE}/account-management/accounts/${username}/ban`, {}, { headers });
+        return res.data; // ApiResponse<Void>
+    } catch (err) {
+        if (err.response?.data) return err.response.data;
+        return { code: -1, message: "Ban account failed", result: null };
+    }
+}
