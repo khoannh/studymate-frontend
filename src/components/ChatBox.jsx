@@ -11,7 +11,7 @@ const ChatBox = ({ room }) => {
   const messagesEndRef = useRef(null);
   const accountID = JSON.parse(localStorage.getItem('accountID'));
   const { user } = useAuth() || {};
-  
+
   // SỬA LỖI: Thống nhất cách lấy token
   const token = user?.token || localStorage.getItem('accessToken') || localStorage.getItem('token');
 
@@ -67,28 +67,29 @@ const ChatBox = ({ room }) => {
 
   return (
     <div className="chat-box d-flex flex-column h-100 p-3">
-      {/* Danh sách tin nhắn */}
       <div className="chat-messages flex-grow-1 overflow-auto mb-3">
-        {messages.map((m, i) => (
-          <div
-            key={i}
-            className={`d-flex mb-2 ${
-              m.accountID === accountID ? 'justify-content-end' : 'justify-content-start'
-            }`}
-          >
+        {messages.map((m, i) => {
+          const isMine = m.accountID === accountID;
+
+          return (
             <div
-              className={`p-2 px-3 rounded-3 ${
-                m.accountID === accountID ? 'bg-success text-white' : 'bg-light text-dark'
-              }`}
-              style={{ maxWidth: '70%' }}
+              key={i}
+              className={`chat-message d-flex mb-2 ${isMine ? 'justify-content-end' : 'justify-content-start'}`}
             >
-              <div className="fw-semibold small">{m.sender}</div>
-              <div>{m.content}</div>
+              <div
+                className={`chat-bubble ${isMine ? 'mine' : 'other'}`}
+              >
+                <div className="chat-sender fw-semibold mb-1">
+                  {isMine ? 'Bạn' : m.sender}
+                </div>
+                <div className="chat-content">{m.content}</div>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
         <div ref={messagesEndRef} />
       </div>
+
 
       {/* Ô nhập tin nhắn */}
       <div className="chat-input d-flex">
