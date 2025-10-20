@@ -1,0 +1,27 @@
+.chat-box {
+  background: #f7f7f7;
+  border-radius: 15px;
+}
+
+.chat-messages {
+  padding: 10px;
+}
+
+.chat-bubble {
+  border-radius: 15px;
+  padding: 8px 14px;
+  max-width: 70%;
+  word-wrap: break-word;
+}
+
+.chat-bubble.me {
+  background-color: #0078ff;
+  color: white;
+  margin-left: auto;
+}
+
+.chat-bubble.other {
+  background-color: #e9ecef;
+  color: black;
+  margin-right: auto;
+}

@@ -1,0 +1,39 @@
+import axios from 'axios';
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+
+// 📨 Lấy danh sách tin nhắn của 1 room
+export const getMessagesByRoom = async (roomId) => {
+  try {
+    const res = await axios.get(`${API_BASE}/message-management/messages/${roomId}`, {
+      headers: buildAuthHeader(),
+    });
+    return res.data;
+  } catch (err) {
+    if (err.response && err.response.data) return err.response.data;
+    if (err.request)
+      return { code: -1, message: 'No response from server', result: null };
+    return { code: -2, message: err.message, result: null };
+  }
+};
+
+// helper — copy y chang trong room.js
+function buildAuthHeader() {
+  try {
+    const token =
+      localStorage.getItem('token') ||
+      (() => {
+        const u = localStorage.getItem('studymate_user');
+        if (!u) return null;
+        try {
+          return JSON.parse(u).token || JSON.parse(u).accessToken || null;
+        } catch {
+          return null;
+        }
+      })();
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  } catch {
+    return {};
+  }
+}
+

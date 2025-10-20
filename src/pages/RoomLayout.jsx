@@ -9,6 +9,7 @@ import { Spinner } from 'react-bootstrap';
 import { useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useToast } from '../context/ToastContext';
+import ChatBox from '../components/ChatBox';
 
 const RoomLayout = () => {
   const [selectedRoom, setSelectedRoom] = useState(null);
@@ -88,25 +89,7 @@ const RoomLayout = () => {
                 {selectedRoom.roomName}
               </div>
 
-              <div className="chat-messages flex-grow-1 mb-3">
-                <div className="chat-bubble other">
-                  Welcome to {selectedRoom.roomName}!
-                </div>
-              </div>
-
-              <div className="chat-input d-flex">
-                <input
-                  type="text"
-                  className="form-control rounded-pill"
-                  placeholder="Type your message..."
-                />
-                <Button
-                  variant="custom-orange"
-                  className="ms-2 rounded-pill px-4"
-                >
-                  <i className="bi bi-send-fill"></i>
-                </Button>
-              </div>
+              <ChatBox room={selectedRoom} />
             </>
           ) : (
             <div className="welcome d-flex flex-column align-items-center justify-content-center flex-grow-1 text-muted">
