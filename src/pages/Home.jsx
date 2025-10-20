@@ -2,8 +2,32 @@ import { Container, Card, Button } from 'react-bootstrap';
 import Header from '../components/Header';
 import '../styles/home.css';
 import RoomList from '../components/RoomList';
+import { useState } from 'react';
+import CreateRoomModal from '../components/CreateRoomModal';
+
 
 const Home = () => {
+  const [showCreate, setShowCreate] = useState(false); // 🔹 quản lý trạng thái hiển thị modal
+  const [refreshSignal, setRefreshSignal] = useState(0); // 🔁 tín hiệu để reload danh sách phòng
+  // const [rooms, setRooms] = useState([]); // ✅ Quản lý danh sách phòng
+  // const [loading, setLoading] = useState(true);
+
+  // // 🔹 Gọi API lấy danh sách phòng khi load trang
+  // const fetchRooms = async () => {
+  //   setLoading(true);
+  //   const res = await getAllRooms();
+  //   if (res?.data) setRooms(res.data);
+  //   setLoading(false);
+  // };
+
+  // useEffect(() => {
+  //   fetchRooms();
+  // }, []);
+
+  const handleRoomCreated = () => {
+    // Sau khi tạo room thành công, tăng tín hiệu để RoomList reload
+    setRefreshSignal((v) => v + 1);
+  };
   return (
     <div className="studystream-layout">
       <Header />
@@ -36,7 +60,11 @@ const Home = () => {
                     our rooms help you stay motivated, focused, and connected with others on the same journey. 💪
                   </p>
                   <div className="d-flex gap-2 mt-3">
-                    <Button variant="custom-orange" className="rounded-pill px-4 py-2">
+                    <Button
+                      variant="custom-orange"
+                      className="rounded-pill px-4 py-2"
+                      onClick={() => setShowCreate(true)}
+                    >
                       <i className="bi bi-plus-circle me-2"></i>
                       Create a Room
                     </Button>
@@ -60,9 +88,16 @@ const Home = () => {
           </Card>
 
           {/* ===== ROOM LIST ===== */}
-          <RoomList />
+          <RoomList refreshSignal={refreshSignal} />
         </Container>
       </div>
+
+      {/* 🔹 Modal tạo Room */}
+      <CreateRoomModal
+        show={showCreate}
+        handleClose={() => setShowCreate(false)}
+        onRoomCreated={handleRoomCreated}
+      />
     </div>
   );
 };

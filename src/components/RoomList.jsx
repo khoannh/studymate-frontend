@@ -4,7 +4,7 @@ import { useToast } from '../context/ToastContext';
 import { getRooms, getRoomById, joinRoom } from '../services/rooms';
 import '../styles/roomdetailmodal.css';
 
-const RoomList = () => {
+const RoomList = ({ refreshSignal = 0 }) => {
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(0);
@@ -88,6 +88,13 @@ const RoomList = () => {
       mountedRef.current = false;
     };
   }, []);
+
+  // Khi nhận tín hiệu refresh từ parent (Home), refetch danh sách phòng về trang 0
+  useEffect(() => {
+    if (!mountedRef.current) return;
+    setPage(0);
+    fetchRooms(0);
+  }, [refreshSignal]);
 
   useEffect(() => {
     setPageInput(page + 1);
