@@ -27,7 +27,7 @@ export const getRoomById = async (roomId) => {
 
 export const joinRoom = async (roomId) => {
   try {
-    const res = await axios.post(`${API_BASE}/room-management/rooms/${roomId}/join`, {}, { headers: buildAuthHeader() });
+    const res = await axios.post(`${API_BASE}/room-management/room/${roomId}/join`, {}, { headers: buildAuthHeader() });
     return res.data;
   } catch (err) {
     if (err.response && err.response.data) return err.response.data;
@@ -52,7 +52,7 @@ export const getMyRooms = async ({ page = 0, size = 9 } = {}) => {
 
 export const leaveRoom = async (roomId) => {
   try {
-    const res = await axios.post(`${API_BASE}/room-management/rooms/${roomId}/leave`, {}, {
+    const res = await axios.post(`${API_BASE}/room-management/room/${roomId}/leave`, {}, {
       headers: buildAuthHeader(),
     });
     return res.data;
