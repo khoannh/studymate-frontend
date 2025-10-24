@@ -70,13 +70,13 @@ const CreateRoomModal = ({ show, handleClose, onRoomCreated }) => {
           borderTopRightRadius: '1rem',
         }}
       >
-        <Modal.Title className="fw-semibold">🎓 Tạo Room Mới</Modal.Title>
+        <Modal.Title className="fw-semibold">🎓 Tạo phòng mới</Modal.Title>
       </Modal.Header>
 
       <Modal.Body className="p-4 bg-light">
         <Form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
           <Form.Group>
-            <Form.Label className="fw-medium text-secondary">Tên Room</Form.Label>
+            <Form.Label className="fw-medium text-secondary">Tên phòng</Form.Label>
             <Form.Control
               type="text"
               name="roomName"

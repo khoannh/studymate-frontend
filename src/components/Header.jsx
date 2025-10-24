@@ -77,7 +77,7 @@ const Header = () => {
           <Nav className="me-auto">
             <Nav.Link as={Link} to="/room" className="nav-link-studystream">
               <i className="bi bi-easel me-2"></i>
-              My room
+              Phòng của tôi
             </Nav.Link>
             <Nav.Link as={Link} to="/documents" className="nav-link-studystream">
               <i className="bi bi-folder me-2"></i>
@@ -103,7 +103,7 @@ const Header = () => {
                   variant="outline-primary" 
                   className="btn-login"
                 >
-                  Login
+                  Đăng nhập
                 </Button>
                 <Button 
                   as={Link} 
@@ -111,7 +111,7 @@ const Header = () => {
                   variant="primary" 
                   className="btn-register"
                 >
-                  Create an account
+                  Tạo tài khoản
                 </Button>
               </>
             ) : (
@@ -141,7 +141,7 @@ const Header = () => {
                         size="sm"
                         onClick={() => { if (typeof logout === 'function') logout(); }}
                     >
-                        Logout
+                        Đăng xuất
                     </Button>
                 </div>
             )}

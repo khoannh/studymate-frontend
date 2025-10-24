@@ -5,59 +5,45 @@ import RoomList from '../components/RoomList';
 import { useState } from 'react';
 import CreateRoomModal from '../components/CreateRoomModal';
 
-
 const Home = () => {
-  const [showCreate, setShowCreate] = useState(false); // 🔹 quản lý trạng thái hiển thị modal
-  const [refreshSignal, setRefreshSignal] = useState(0); // 🔁 tín hiệu để reload danh sách phòng
-  // const [rooms, setRooms] = useState([]); // ✅ Quản lý danh sách phòng
-  // const [loading, setLoading] = useState(true);
-
-  // // 🔹 Gọi API lấy danh sách phòng khi load trang
-  // const fetchRooms = async () => {
-  //   setLoading(true);
-  //   const res = await getAllRooms();
-  //   if (res?.data) setRooms(res.data);
-  //   setLoading(false);
-  // };
-
-  // useEffect(() => {
-  //   fetchRooms();
-  // }, []);
+  const [showCreate, setShowCreate] = useState(false); // quản lý modal tạo phòng
+  const [refreshSignal, setRefreshSignal] = useState(0); // tín hiệu reload danh sách phòng
 
   const handleRoomCreated = () => {
-    // Sau khi tạo room thành công, tăng tín hiệu để RoomList reload
+    // Sau khi tạo phòng thành công, yêu cầu RoomList load lại
     setRefreshSignal((v) => v + 1);
   };
+
   return (
     <div className="studystream-layout">
       <Header />
 
       <div className="content-area">
         <Container fluid>
-          {/* ===== PAGE HEADER ===== */}
+          {/* ===== TIÊU ĐỀ TRANG ===== */}
           <div className="page-header text-center mb-4">
             <h1 className="page-title fw-bold">StudyMate</h1>
             <p className="text-muted">
-              Connect, collaborate, and grow together 🚀
+              Nền tảng kết nối – học tập – phát triển cùng nhau 🚀
             </p>
           </div>
 
-          {/* ===== WELCOME CARD ===== */}
+          {/* ===== THẺ CHÀO MỪNG ===== */}
           <Card className="welcome-card shadow-lg border-0 rounded-4 overflow-hidden mb-5">
             <div className="welcome-banner"></div>
             <Card.Body className="p-4">
               <div className="welcome-content d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
                 <div className="welcome-text">
                   <h3 className="welcome-title fw-bold mb-3 text-primary">
-                    Welcome to StudyMate!
+                    Chào mừng bạn đến với StudyMate!
                   </h3>
                   <p className="welcome-description mb-2">
-                    StudyMate is your go-to platform for <strong>group learning and collaboration</strong>.
-                    Join or create your own study rooms, exchange ideas, and learn smarter together.
+                    StudyMate là nền tảng giúp bạn <strong>học nhóm, trao đổi kiến thức và cộng tác hiệu quả</strong>.
+                    Tham gia hoặc tạo phòng học riêng, chia sẻ ý tưởng, và cùng nhau tiến bộ mỗi ngày.
                   </p>
                   <p className="welcome-description mb-3">
-                    Whether you're a student, a professional, or a lifelong learner,
-                    our rooms help you stay motivated, focused, and connected with others on the same journey. 💪
+                    Dù bạn là học sinh, sinh viên hay người đi làm muốn học thêm,
+                    StudyMate giúp bạn <strong>duy trì động lực, tập trung</strong> và <strong>kết nối</strong> với những người có cùng mục tiêu. 💪
                   </p>
                   <div className="d-flex gap-2 mt-3">
                     <Button
@@ -66,11 +52,11 @@ const Home = () => {
                       onClick={() => setShowCreate(true)}
                     >
                       <i className="bi bi-plus-circle me-2"></i>
-                      Create a Room
+                      Tạo phòng học
                     </Button>
                     <Button variant="outline-secondary" className="rounded-pill px-4 py-2">
                       <i className="bi bi-people me-2"></i>
-                      Explore Rooms
+                      Khám phá phòng học
                     </Button>
                   </div>
                 </div>
@@ -78,7 +64,7 @@ const Home = () => {
                 <div className="welcome-illustration text-center">
                   <img
                     src="https://cdn-icons-png.flaticon.com/512/1157/1157109.png"
-                    alt="Study group illustration"
+                    alt="Minh họa nhóm học tập"
                     className="welcome-img img-fluid"
                     width="180"
                   />
@@ -87,12 +73,12 @@ const Home = () => {
             </Card.Body>
           </Card>
 
-          {/* ===== ROOM LIST ===== */}
+          {/* ===== DANH SÁCH PHÒNG ===== */}
           <RoomList refreshSignal={refreshSignal} />
         </Container>
       </div>
 
-      {/* 🔹 Modal tạo Room */}
+      {/* 🔹 Modal tạo phòng */}
       <CreateRoomModal
         show={showCreate}
         handleClose={() => setShowCreate(false)}

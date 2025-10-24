@@ -88,10 +88,10 @@ const MyRoomSidebar = ({ onSelectRoom }) => {
   return (
     <aside className="room-sidebar">
       <div className="sidebar-header">
-        <h6 className="fw-bold text-uppercase text-secondary mb-2">My Rooms</h6>
+        <h6 className="fw-bold text-uppercase text-secondary mb-2">Phòng của bạn</h6>
         <input
           type="text"
-          placeholder="Search rooms..."
+          placeholder="Tìm phòng..."
           className="room-search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
