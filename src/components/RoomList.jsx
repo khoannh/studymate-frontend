@@ -3,6 +3,7 @@ import { Row, Col, Button, Card, Spinner, Modal } from 'react-bootstrap';
 import { useToast } from '../context/ToastContext';
 import { getRooms, getRoomById, joinRoom } from '../services/rooms';
 import '../styles/roomdetailmodal.css';
+import { useAuth } from '../context/AuthContext';
 
 const RoomList = ({ refreshSignal = 0 }) => {
   const [rooms, setRooms] = useState([]);
@@ -16,6 +17,8 @@ const RoomList = ({ refreshSignal = 0 }) => {
   const [showModal, setShowModal] = useState(false);
   const [selectedRoom, setSelectedRoom] = useState(null);
   const [modalLoading, setModalLoading] = useState(false);
+
+  const { requireLogin } = useAuth();
 
   const mountedRef = useRef(false);
 
@@ -43,6 +46,7 @@ const RoomList = ({ refreshSignal = 0 }) => {
 
   // 🔍 Mở modal xem chi tiết phòng
   const openRoomModal = async (roomId) => {
+    requireLogin(async () => {
     setShowModal(true);
     setModalLoading(true);
     setSelectedRoom(null);
@@ -60,10 +64,11 @@ const RoomList = ({ refreshSignal = 0 }) => {
     } finally {
       setModalLoading(false);
     }
+    });
   };
 
-  // 🚪 Tham gia phòng
-  const handleJoinRoom = async (roomId) => {
+ const handleJoinRoom = (roomId) => {
+  requireLogin(async () => {
     if (showModal) setModalLoading(true);
     else setLoading(true);
 
@@ -82,7 +87,9 @@ const RoomList = ({ refreshSignal = 0 }) => {
       if (showModal) setModalLoading(false);
       else setLoading(false);
     }
-  };
+  });
+};
+
 
   useEffect(() => {
     mountedRef.current = true;

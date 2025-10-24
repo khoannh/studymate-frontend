@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import { Navbar, Container, Button, Nav, Image } from 'react-bootstrap';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate  } from 'react-router-dom';
 import '../styles/header.css';
 import logoImage from '../assets/logo.png';
 import defaultAvatar from '../assets/default-avatar.svg';
@@ -8,7 +8,8 @@ import { useAuth } from '../context/AuthContext';
 import { getCoin } from '../services/account';
 
 const Header = () => {
-  const { user, logout } = useAuth() || {};
+  const { user, logout, requireLogin } = useAuth() || {};
+  const navigate = useNavigate();
 
   // Derive display-friendly fields from potentially varying backend user shapes
   // If AuthContext normalizes user, prefer those canonical fields
@@ -56,6 +57,14 @@ const Header = () => {
     return () => { mounted = false; };
   }, [user]);
 
+    // ✅ Xử lý khi nhấn "Phòng của tôi"
+  const handleMyRoomClick = (e) => {
+    e.preventDefault();
+    requireLogin(() => {
+      navigate('/room');
+    });
+  };
+
   return (
     <Navbar expand="lg" className="studystream-header">
       <Container fluid>
@@ -75,7 +84,8 @@ const Header = () => {
           
           {/* NAVBAR LINKS */}
           <Nav className="me-auto">
-            <Nav.Link as={Link} to="/room" className="nav-link-studystream">
+            {/* 🔒 Kiểm tra đăng nhập trước khi vào "Phòng của tôi" */}
+            <Nav.Link href="#" onClick={handleMyRoomClick} className="nav-link-studystream">
               <i className="bi bi-easel me-2"></i>
               Phòng của tôi
             </Nav.Link>
@@ -131,7 +141,7 @@ const Header = () => {
                         <div className="d-flex flex-column pe-2">
                             <strong className="user-name">{displayName}</strong>
                             <small className="text-muted">
-                                Coins: {loadingCoins ? '...' : coinCount}
+                                Xu: {loadingCoins ? '...' : coinCount}
                             </small>
                         </div>
                     </Link>

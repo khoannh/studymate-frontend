@@ -3,6 +3,7 @@ import { Modal, Button, Form } from 'react-bootstrap';
 import { createRoom } from '../services/rooms';
 import { useToast } from '../context/ToastContext';
 
+
 const CreateRoomModal = ({ show, handleClose, onRoomCreated }) => {
   const initialFormData = {
     roomName: '',
