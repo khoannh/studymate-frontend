@@ -10,6 +10,7 @@ import { useToast } from '../context/ToastContext';
 import ChatBox from '../components/ChatBox';
 import RoomDocumentModal from '../components/RoomDocumentModal';
 import RoomMembersModal from '../components/RoomMembersModal';
+import RoomScheduleModal from '../components/RoomScheduleModal';
 
 const RoomLayout = () => {
   const [selectedRoom, setSelectedRoom] = useState(null);
@@ -19,6 +20,7 @@ const RoomLayout = () => {
   const toast = useToast();
   const [showDocsModal, setShowDocsModal] = useState(false); // modal tài liệu
   const [showMembersModal, setShowMembersModal] = useState(false); //modal thành viên
+  const [showScheduleModal, setShowScheduleModal] = useState(false); //modal schedule
 
   // check có phải chủ phòng hay không
   const storedUser = JSON.parse(localStorage.getItem("studymate_user"));
@@ -166,10 +168,15 @@ const RoomLayout = () => {
                     <span>Bảng trắng</span>
                   </div>
 
-                  <div className="utility-item" title="Lịch học (sắp có)">
+                  <div
+                    className="utility-item"
+                    title="Lịch học"
+                    onClick={() => setShowScheduleModal(true)}
+                  >
                     <i className="bi bi-calendar-week text-info"></i>
                     <span>Lịch học</span>
                   </div>
+
 
                   <div className="utility-item" title="Ghi chú (sắp có)">
                     <i className="bi bi-journal-text text-warning"></i>
@@ -204,7 +211,14 @@ const RoomLayout = () => {
                 onHide={() => setShowMembersModal(false)}
                 roomId={selectedRoom.roomID || selectedRoom.id}
                 isOwner={currentUser && selectedRoom && currentUser.username === selectedRoom.ownerName}
-                currentUser={currentUser} 
+                currentUser={currentUser}
+              />
+
+              {/* Modal schedule */}
+              <RoomScheduleModal
+                show={showScheduleModal}
+                onHide={() => setShowScheduleModal(false)}
+                roomId={selectedRoom.roomID || selectedRoom.id}
               />
 
 
