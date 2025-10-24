@@ -19,6 +19,7 @@ const RoomList = ({ refreshSignal = 0 }) => {
 
   const mountedRef = useRef(false);
 
+  // 🧩 Hàm lấy danh sách phòng
   const fetchRooms = async (requestedPage = 0) => {
     setLoading(true);
     try {
@@ -29,17 +30,18 @@ const RoomList = ({ refreshSignal = 0 }) => {
         setTotalPages(result.totalPages ?? 0);
       } else {
         toast.showToast({
-          message: resp?.message || 'Lỗi lấy danh sách phòng',
+          message: resp?.message || 'Lỗi khi lấy danh sách phòng',
           variant: 'warning',
         });
       }
     } catch (e) {
-      toast.showToast({ message: 'Không thể kết nối tới máy chủ', variant: 'danger' });
+      toast.showToast({ message: 'Không thể kết nối đến máy chủ', variant: 'danger' });
     } finally {
       if (mountedRef.current) setLoading(false);
     }
   };
 
+  // 🔍 Mở modal xem chi tiết phòng
   const openRoomModal = async (roomId) => {
     setShowModal(true);
     setModalLoading(true);
@@ -60,6 +62,7 @@ const RoomList = ({ refreshSignal = 0 }) => {
     }
   };
 
+  // 🚪 Tham gia phòng
   const handleJoinRoom = async (roomId) => {
     if (showModal) setModalLoading(true);
     else setLoading(true);
@@ -67,14 +70,14 @@ const RoomList = ({ refreshSignal = 0 }) => {
     try {
       const resp = await joinRoom(roomId);
       if (resp?.code === 0 || resp?.code === 200) {
-        toast.showToast({ message: resp.message || 'Tham gia thành công!', variant: 'success' });
+        toast.showToast({ message: resp.message || 'Tham gia phòng thành công!', variant: 'success' });
         if (showModal) setShowModal(false);
         fetchRooms(page);
       } else {
-        toast.showToast({ message: resp?.message || 'Tham gia thất bại', variant: 'danger' });
+        toast.showToast({ message: resp?.message || 'Không thể tham gia phòng', variant: 'danger' });
       }
     } catch {
-      toast.showToast({ message: 'Lỗi khi tham gia phòng', variant: 'danger' });
+      toast.showToast({ message: 'Đã xảy ra lỗi khi tham gia phòng', variant: 'danger' });
     } finally {
       if (showModal) setModalLoading(false);
       else setLoading(false);
@@ -89,7 +92,7 @@ const RoomList = ({ refreshSignal = 0 }) => {
     };
   }, []);
 
-  // Khi nhận tín hiệu refresh từ parent (Home), refetch danh sách phòng về trang 0
+  // Khi có tín hiệu refresh từ trang cha (Home)
   useEffect(() => {
     if (!mountedRef.current) return;
     setPage(0);
@@ -116,7 +119,7 @@ const RoomList = ({ refreshSignal = 0 }) => {
             <Spinner animation="border" /> Đang tải...
           </div>
         )}
-        {!loading && rooms.length === 0 && <div className="text-center w-100 py-4">Không có phòng nào.</div>}
+        {!loading && rooms.length === 0 && <div className="text-center w-100 py-4">Chưa có phòng nào.</div>}
         {!loading &&
           rooms.map((r) => (
             <Col md={4} key={r.roomID || r.id || r.roomId}>
@@ -125,16 +128,16 @@ const RoomList = ({ refreshSignal = 0 }) => {
                   <div className="d-flex justify-content-between align-items-start mb-3">
                     <div>
                       <h5 className="fw-bold mb-1 text-dark">{r.roomName || r.name}</h5>
-                      <div className="text-muted small">{r.topic || 'No topic'}</div>
+                      <div className="text-muted small">{r.topic || 'Chưa có chủ đề'}</div>
                     </div>
                     <div className="text-end">
                       <div className="small text-muted mb-1">
                         <i className={`bi ${r.public ? 'bi-globe' : 'bi-lock-fill'} me-1`}></i>
-                        {r.public ? 'Public' : 'Private'}
+                        {r.public ? 'Công khai' : 'Riêng tư'}
                       </div>
                       <div className="fw-semibold small">
                         <i className="bi bi-people-fill text-success me-1"></i>
-                        {(r.numberOfMembers ?? 0)}/{(r.maxNumberOfMembers ?? '-')}
+                        {(r.numberOfMembers ?? 0)}/{(r.maxNumberOfMembers ?? '-')} thành viên
                       </div>
                     </div>
                   </div>
@@ -145,14 +148,14 @@ const RoomList = ({ refreshSignal = 0 }) => {
                       className="rounded-pill px-3"
                       onClick={() => openRoomModal(r.roomID || r.id || r.roomId)}
                     >
-                      View room
+                      Xem chi tiết
                     </Button>
                     <Button
                       variant="primary"
                       className="rounded-pill px-4 fw-semibold"
                       onClick={() => handleJoinRoom(r.roomID || r.id || r.roomId)}
                     >
-                      Join
+                      Tham gia
                     </Button>
                   </div>
                 </Card.Body>
@@ -170,7 +173,7 @@ const RoomList = ({ refreshSignal = 0 }) => {
             disabled={page === 0}
             onClick={() => handlePageChange(page - 1)}
           >
-            <i className="bi bi-chevron-left"></i> Prev
+            <i className="bi bi-chevron-left"></i> Trước
           </Button>
 
           <div className="d-flex align-items-center gap-2">
@@ -196,7 +199,7 @@ const RoomList = ({ refreshSignal = 0 }) => {
             disabled={page + 1 >= totalPages}
             onClick={() => handlePageChange(page + 1)}
           >
-            Next <i className="bi bi-chevron-right"></i>
+            Tiếp <i className="bi bi-chevron-right"></i>
           </Button>
         </div>
       )}
@@ -205,7 +208,7 @@ const RoomList = ({ refreshSignal = 0 }) => {
       <Modal show={showModal} onHide={() => setShowModal(false)} centered className="room-detail-modal">
         <Modal.Header closeButton className="border-0 pb-0">
           <Modal.Title className="fw-bold fs-4 text-primary">
-            {selectedRoom ? selectedRoom.roomName || selectedRoom.name : 'Room Detail'}
+            {selectedRoom ? selectedRoom.roomName || selectedRoom.name : 'Chi tiết phòng'}
           </Modal.Title>
         </Modal.Header>
 
@@ -220,11 +223,10 @@ const RoomList = ({ refreshSignal = 0 }) => {
               <div className="d-flex justify-content-between align-items-center mb-3">
                 <div className="d-flex align-items-center gap-2">
                   <i
-                    className={`bi ${selectedRoom.public ? 'bi-globe2 text-success' : 'bi-lock-fill text-danger'
-                      } fs-5`}
+                    className={`bi ${selectedRoom.public ? 'bi-globe2 text-success' : 'bi-lock-fill text-danger'} fs-5`}
                   ></i>
                   <span className="fw-semibold">
-                    {selectedRoom.public ? 'Public Room' : 'Private Room'}
+                    {selectedRoom.public ? 'Phòng công khai' : 'Phòng riêng tư'}
                   </span>
                 </div>
                 <span
@@ -232,34 +234,33 @@ const RoomList = ({ refreshSignal = 0 }) => {
                   style={{ backgroundColor: '#ff5f13' }}
                 >
                   <i className="bi bi-people-fill me-1 text-white"></i>
-                  {selectedRoom.numberOfMembers ?? 0}/{selectedRoom.maxNumberOfMembers ?? '-'} members
+                  {selectedRoom.numberOfMembers ?? 0}/{selectedRoom.maxNumberOfMembers ?? '-'} thành viên
                 </span>
-
               </div>
 
               <div className="bg-light rounded-4 p-3 mb-4">
-                <p className="mb-2 text-secondary small">Topic</p>
-                <h6 className="fw-semibold mb-3">{selectedRoom.topic || 'No topic provided'}</h6>
-                <p className="mb-2 text-secondary small">Description</p>
-                <p className="text-dark mb-0">{selectedRoom.roomDescription || 'No description available.'}</p>
+                <p className="mb-2 text-secondary small">Chủ đề</p>
+                <h6 className="fw-semibold mb-3">{selectedRoom.topic || 'Chưa có chủ đề'}</h6>
+                <p className="mb-2 text-secondary small">Mô tả</p>
+                <p className="text-dark mb-0">{selectedRoom.roomDescription || 'Không có mô tả.'}</p>
               </div>
 
               <div className="d-flex flex-wrap gap-3 align-items-center justify-content-between">
                 <div className="text-secondary small">
                   <i className="bi bi-person-workspace me-1"></i>
-                  Host:{' '}
+                  Chủ phòng:{' '}
                   <span className="fw-semibold text-dark">
-                    {selectedRoom.ownerName || 'Unknown'}
+                    {selectedRoom.ownerName || 'Không rõ'}
                   </span>
                 </div>
 
                 <div className="text-secondary small">
                   <i className="bi bi-calendar-event me-1"></i>
-                  Created:{' '}
+                  Ngày tạo:{' '}
                   <span className="fw-semibold text-dark">
                     {selectedRoom.createdAt
                       ? new Date(selectedRoom.createdAt).toLocaleDateString()
-                      : 'N/A'}
+                      : 'Không có dữ liệu'}
                   </span>
                 </div>
               </div>
@@ -273,7 +274,7 @@ const RoomList = ({ refreshSignal = 0 }) => {
             className="rounded-pill px-4"
             onClick={() => setShowModal(false)}
           >
-            Close
+            Đóng
           </Button>
           <Button
             variant="primary"
@@ -281,7 +282,7 @@ const RoomList = ({ refreshSignal = 0 }) => {
             onClick={() => selectedRoom && handleJoinRoom(selectedRoom.roomID || selectedRoom.id || selectedRoom.roomId)}
             disabled={modalLoading}
           >
-            {modalLoading ? <Spinner animation="border" size="sm" /> : 'Join Room'}
+            {modalLoading ? <Spinner animation="border" size="sm" /> : 'Tham gia phòng'}
           </Button>
         </Modal.Footer>
       </Modal>

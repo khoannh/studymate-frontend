@@ -1,15 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import '../styles/RoomLayout.css';
 import Header from '../components/Header';
 import MyRoomSidebar from '../components/MyRoomSidebar';
-import { Button } from 'react-bootstrap';
+import { Button, Spinner } from 'react-bootstrap';
 import logoImage from '../assets/logo.png';
 import { getRoomById, leaveRoom } from '../services/rooms';
-import { Spinner } from 'react-bootstrap';
-import { useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useToast } from '../context/ToastContext';
 import ChatBox from '../components/ChatBox';
+import RoomDocumentModal from '../components/RoomDocumentModal';
+import RoomMembersModal from '../components/RoomMembersModal';
 
 const RoomLayout = () => {
   const [selectedRoom, setSelectedRoom] = useState(null);
@@ -17,12 +17,15 @@ const RoomLayout = () => {
   const { roomId } = useParams(); // lấy roomId từ URL
   const navigate = useNavigate();
   const toast = useToast();
+  const [showDocsModal, setShowDocsModal] = useState(false); // modal tài liệu
+  const [showMembersModal, setShowMembersModal] = useState(false); //modal thành viên
 
-   const handleSelectRoom = async (id) => {
-    navigate(`/room/${id}`); 
+
+  const handleSelectRoom = async (id) => {
+    navigate(`/room/${id}`);
   };
 
-  // tự động load room khi có roomId trong URL
+  // Tự động load thông tin phòng khi có roomId trong URL
   useEffect(() => {
     const fetchRoom = async () => {
       if (!roomId) return;
@@ -33,10 +36,10 @@ const RoomLayout = () => {
         if (res && res.code === 200 && res.result) {
           setSelectedRoom(res.result);
         } else {
-          console.warn('Room not found or API returned error:', res);
+          console.warn('Không tìm thấy phòng hoặc lỗi API:', res);
         }
       } catch (err) {
-        console.error('Error fetching room details:', err);
+        console.error('Lỗi khi lấy thông tin phòng:', err);
       } finally {
         setLoadingRoom(false);
       }
@@ -45,40 +48,38 @@ const RoomLayout = () => {
     fetchRoom();
   }, [roomId]);
 
-  // leave room
+  // Rời phòng
   const handleLeaveRoom = async () => {
-  if (!selectedRoom) return;
-  if (!window.confirm(`Are you sure you want to leave room "${selectedRoom.roomName}"?`)) return;
+    if (!selectedRoom) return;
+    if (!window.confirm(`Bạn có chắc muốn rời phòng "${selectedRoom.roomName}" không?`)) return;
 
-  try {
-    const res = await leaveRoom(selectedRoom.roomID);
-    if (res.code === 200) {
-  
-      toast.showToast({ message: res.message || 'Left room successfully!', variant: 'success' });
-      setSelectedRoom(null);
-      navigate('/room'); 
-    } else {
-      toast.showToast({ message: res.message || 'Failed to leave room', variant: 'danger' });
+    try {
+      const res = await leaveRoom(selectedRoom.roomID);
+      if (res.code === 200) {
+        toast.showToast({ message: res.message || 'Rời phòng thành công!', variant: 'success' });
+        setSelectedRoom(null);
+        navigate('/room');
+      } else {
+        toast.showToast({ message: res.message || 'Không thể rời phòng', variant: 'danger' });
+      }
+    } catch (err) {
+      toast.error('Đã xảy ra lỗi khi rời phòng');
+      console.error(err);
     }
-  } catch (err) {
-    toast.error('Error leaving room');
-    console.error(err);
-  }
-};
-
+  };
 
   return (
     <div className="room-container">
       <Header />
 
       <div className="room-body p-3">
-        {/* SIDEBAR */}
+        {/* THANH BÊN TRÁI (Danh sách phòng của tôi) */}
         <div className="room-column card p-0">
           <MyRoomSidebar onSelectRoom={handleSelectRoom} />
         </div>
 
-        {/* MAIN CHAT */}
-         <main className="chat-column card p-3 d-flex flex-column">
+        {/* CỘT GIỮA (Chat chính) */}
+        <main className="chat-column card p-3 d-flex flex-column">
           {loadingRoom ? (
             <div className="d-flex justify-content-center align-items-center flex-grow-1">
               <Spinner animation="border" variant="primary" />
@@ -98,45 +99,115 @@ const RoomLayout = () => {
                 alt="Welcome"
                 className="welcome-img mb-3"
               />
-              <h6 className="fw-bold text-secondary">Welcome to StudyMate!</h6>
-              <p className="small">Select a room from the left to start chatting.</p>
+              <h6 className="fw-bold text-secondary">Chào mừng đến với StudyMate!</h6>
+              <p className="small">Hãy chọn một phòng ở bên trái để bắt đầu trò chuyện.</p>
             </div>
           )}
         </main>
-
-        {/* RIGHT PANEL */}
+        {/* CỘT BÊN PHẢI (Thông tin phòng + Tiện ích) */}
         <aside className="right-column card p-3">
           {selectedRoom ? (
-            <div className="room-info">
-              <h6 className="fw-bold text-secondary mb-3">Room Info</h6>
-              <ul className="list-unstyled small mb-3">
-                <li>
-                  <strong>Name:</strong> {selectedRoom.roomName}
-                </li>
-                <li>
-                  <strong>Topic:</strong> {selectedRoom.topic}
-                </li>
-                <li>
-                  <strong>Description:</strong> {selectedRoom.roomDescription}
-                </li>
-                <li>
-                  <strong>Max Members:</strong> {selectedRoom.maxNumberOfMembers}
-                </li>
-                <li>
-                  <strong>Created:</strong>{" "}
-                  {new Date(selectedRoom.createdAt).toLocaleString()}
-                </li>
-              </ul>
-              <Button variant="custom-orange" className="w-100 rounded-pill" onClick={handleLeaveRoom}>
-                Leave Room
-              </Button>
-            </div>
+            <>
+              <div className="room-info">
+                <h6 className="fw-bold text-secondary mb-3">Thông tin phòng</h6>
+
+                <div className="room-info-box">
+                  <div className="room-info-item">
+                    <span className="label">Tên phòng</span>
+                    <span className="value">{selectedRoom.roomName}</span>
+                  </div>
+                  <div className="room-info-item">
+                    <span className="label">Chủ đề</span>
+                    <span className="value">{selectedRoom.topic}</span>
+                  </div>
+                  <div className="room-info-item">
+                    <span className="label">Mô tả</span>
+                    <span className="value text-muted">{selectedRoom.roomDescription}</span>
+                  </div>
+                  <div className="room-info-item">
+                    <span className="label">Số thành viên</span>
+                    <span className="value">{selectedRoom.numberOfMembers}</span>
+                  </div>
+                </div>
+
+                <Button
+                  variant="custom-orange"
+                  className="w-100 rounded-pill mt-3 fw-semibold"
+                  onClick={handleLeaveRoom}
+                >
+                  Rời phòng
+                </Button>
+              </div>
+
+
+
+              {/* 🔧 TIỆN ÍCH */}
+              <div className="room-utilities">
+                <h6 className="fw-bold text-secondary mb-3">Tiện ích</h6>
+                <div className="utilities-grid">
+                  {/* 📄 Tài liệu trực tuyến */}
+                  <div
+                    className="utility-item"
+                    onClick={() => setShowDocsModal(true)}
+                    title="Tài liệu trực tuyến"
+                  >
+                    <i className="bi bi-folder2-open text-primary"></i>
+                    <span>Tài liệu</span>
+                  </div>
+
+                  {/* Các icon placeholder (thêm chức năng sau) */}
+                  <div className="utility-item" title="Bảng trắng (sắp có)">
+                    <i className="bi bi-brush text-success"></i>
+                    <span>Bảng trắng</span>
+                  </div>
+
+                  <div className="utility-item" title="Lịch học (sắp có)">
+                    <i className="bi bi-calendar-week text-info"></i>
+                    <span>Lịch học</span>
+                  </div>
+
+                  <div className="utility-item" title="Ghi chú (sắp có)">
+                    <i className="bi bi-journal-text text-warning"></i>
+                    <span>Ghi chú</span>
+                  </div>
+
+                  <div className="utility-item" title="Bảng điểm (sắp có)">
+                    <i className="bi bi-bar-chart-line text-danger"></i>
+                    <span>Bảng điểm</span>
+                  </div>
+
+                  <div
+                    className="utility-item"
+                    title="Thành viên trong phòng"
+                    onClick={() => setShowMembersModal(true)}
+                  >
+                    <i className="bi bi-people text-purple"></i>
+                    <span>Thành viên</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Modal tài liệu */}
+              <RoomDocumentModal
+                show={showDocsModal}
+                onHide={() => setShowDocsModal(false)}
+                roomId={selectedRoom.roomID || selectedRoom.id}
+              />
+              {/* Modal thành viên */}
+              <RoomMembersModal
+                show={showMembersModal}
+                onHide={() => setShowMembersModal(false)}
+                roomId={selectedRoom.roomID || selectedRoom.id}
+              />
+
+            </>
           ) : (
             <div className="text-center text-muted mt-5 small">
-              No room selected.
+              Chưa chọn phòng nào.
             </div>
           )}
         </aside>
+
       </div>
     </div>
   );

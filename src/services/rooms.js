@@ -77,6 +77,21 @@ export const createRoom = async (roomData) => {
     return { code: -2, message: err.message, result: null };
   }
 };
+// ✅ Lấy danh sách thành viên trong phòng (phân trang)
+export const getMembersByRoom = async (roomId, { pageNumber = 0, pageSize = 5 } = {}) => {
+  try {
+    const res = await axios.get(`${API_BASE}/room-management/room/${roomId}/members`, {
+      params: { pageNumber, pageSize },
+      headers: buildAuthHeader(),
+    });
+    return res.data;
+  } catch (err) {
+    if (err.response && err.response.data) return err.response.data;
+    if (err.request) return { code: -1, message: 'No response from server', result: null };
+    return { code: -2, message: err.message, result: null };
+  }
+};
+
 
 
 
@@ -93,3 +108,4 @@ function buildAuthHeader() {
     return {};
   }
 }
+
