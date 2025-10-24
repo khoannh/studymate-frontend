@@ -92,6 +92,24 @@ export const getMembersByRoom = async (roomId, { pageNumber = 0, pageSize = 5 } 
   }
 };
 
+// ✅ Kick thành viên ra khỏi phòng
+export const kickMember = async (roomId, memberId) => {
+  try {
+    const res = await axios.post(
+      `${API_BASE}/room-management/room/${roomId}/kick`,
+      { memberID: memberId },
+      { headers: buildAuthHeader() }
+    );
+    return res.data;
+  } catch (err) {
+    if (err.response && err.response.data) return err.response.data;
+    if (err.request)
+      return { code: -1, message: "No response from server", result: null };
+    return { code: -2, message: err.message, result: null };
+  }
+};
+
+
 
 
 

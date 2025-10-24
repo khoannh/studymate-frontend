@@ -20,6 +20,11 @@ const RoomLayout = () => {
   const [showDocsModal, setShowDocsModal] = useState(false); // modal tài liệu
   const [showMembersModal, setShowMembersModal] = useState(false); //modal thành viên
 
+  // check có phải chủ phòng hay không
+  const storedUser = JSON.parse(localStorage.getItem("studymate_user"));
+  const currentUser = storedUser ? storedUser : null;
+
+
 
   const handleSelectRoom = async (id) => {
     navigate(`/room/${id}`);
@@ -198,7 +203,10 @@ const RoomLayout = () => {
                 show={showMembersModal}
                 onHide={() => setShowMembersModal(false)}
                 roomId={selectedRoom.roomID || selectedRoom.id}
+                isOwner={currentUser && selectedRoom && currentUser.username === selectedRoom.ownerName}
+                currentUser={currentUser} 
               />
+
 
             </>
           ) : (
