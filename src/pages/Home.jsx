@@ -4,14 +4,23 @@ import '../styles/home.css';
 import RoomList from '../components/RoomList';
 import { useState } from 'react';
 import CreateRoomModal from '../components/CreateRoomModal';
+import { useAuth } from '../context/AuthContext';
 
 const Home = () => {
   const [showCreate, setShowCreate] = useState(false); // quản lý modal tạo phòng
   const [refreshSignal, setRefreshSignal] = useState(0); // tín hiệu reload danh sách phòng
+  const { requireLogin } = useAuth(); 
 
   const handleRoomCreated = () => {
     // Sau khi tạo phòng thành công, yêu cầu RoomList load lại
     setRefreshSignal((v) => v + 1);
+  };
+
+    // 🧩 Xử lý khi nhấn "Tạo phòng"
+  const handleCreateClick = () => {
+    requireLogin(() => {
+      setShowCreate(true);
+    });
   };
 
   return (
@@ -49,7 +58,7 @@ const Home = () => {
                     <Button
                       variant="custom-orange"
                       className="rounded-pill px-4 py-2"
-                      onClick={() => setShowCreate(true)}
+                      onClick={handleCreateClick}
                     >
                       <i className="bi bi-plus-circle me-2"></i>
                       Tạo phòng học

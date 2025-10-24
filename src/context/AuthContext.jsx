@@ -21,6 +21,8 @@ function normalizeUser(raw) {
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
+  
+
 
   useEffect(() => {
     try {
@@ -83,13 +85,23 @@ export const AuthProvider = ({ children }) => {
       localStorage.removeItem('token');
       localStorage.removeItem('accessToken');
       sessionStorage.removeItem('accessToken');
+        window.location.href = '/';
     } catch (e) {
       // ignore
     }
   };
 
+  const requireLogin = (callback) => {
+  if (!user) {
+    window.location.href = "/login";
+    return false;
+  }
+  callback?.();
+  return true;
+};
+
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, login, logout, requireLogin }}>
       {children}
     </AuthContext.Provider>
   );

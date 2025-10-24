@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { Modal, Table, Spinner, Button } from "react-bootstrap";
-import { getMembersByRoom } from "../services/rooms";
+import { getMembersByRoom, kickMember } from "../services/rooms";
 import { useToast } from "../context/ToastContext";
 
-const RoomMembersModal = ({ show, onHide, roomId }) => {
+const RoomMembersModal = ({ show, onHide, roomId, isOwner, currentUser }) => {
   const toast = useToast();
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -47,6 +47,23 @@ const RoomMembersModal = ({ show, onHide, roomId }) => {
     if (newPage >= 0 && newPage < totalPages) fetchMembers(newPage);
   };
 
+  // === 🧨 KICK THÀNH VIÊN ===
+  const handleKick = async (memberId, username) => {
+    if (!window.confirm(`Bạn có chắc muốn kick "${username}" khỏi phòng không?`)) return;
+    try {
+      const res = await kickMember(roomId, memberId);
+      if (res.code === 200) {
+        toast.showToast({ message: res.message || "Đã kick thành viên", variant: "success" });
+        fetchMembers(page); // reload danh sách
+      } else {
+        toast.showToast({ message: res.message || "Kick thất bại", variant: "warning" });
+      }
+    } catch (err) {
+      toast.showToast({ message: "Lỗi khi kick thành viên", variant: "danger" });
+    }
+  };
+
+
   return (
     <Modal show={show} onHide={onHide} size="md" centered>
       <Modal.Header closeButton>
@@ -69,6 +86,7 @@ const RoomMembersModal = ({ show, onHide, roomId }) => {
                 <th>#</th>
                 <th>Tên người dùng</th>
                 <th>Ngày tham gia</th>
+                {isOwner && <th>Hành động</th>} {/* 🟢 chỉ hiện khi là chủ phòng */}
               </tr>
             </thead>
             <tbody>
@@ -77,6 +95,18 @@ const RoomMembersModal = ({ show, onHide, roomId }) => {
                   <td>{i + 1 + page * 5}</td>
                   <td>{m.username}</td>
                   <td>{new Date(m.joinedAt).toLocaleString()}</td>
+                  {isOwner && currentUser && m.username !== currentUser.username && (
+                    <td>
+                      <Button
+                        variant="outline-danger"
+                        size="sm"
+                        onClick={() => handleKick(m.accountID, m.username)}
+                      >
+                        Kick
+                      </Button>
+                    </td>
+                  )}
+
                 </tr>
               ))}
             </tbody>
