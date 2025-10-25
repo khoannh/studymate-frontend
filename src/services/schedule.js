@@ -25,7 +25,7 @@ function buildAuthHeader() {
 }
 
 // 🟢 Lấy danh sách lịch học của phòng
-export const getSchedulesByRoom = async (roomId, { pageNumber = 0, pageSize = 10 } = {}) => {
+export const getSchedulesByRoom = async (roomId, { pageNumber = 0, pageSize = 4 } = {}) => {
   try {
     const res = await axios.get(
       `${API_BASE}/schedule-management/schedule/${roomId}`,
