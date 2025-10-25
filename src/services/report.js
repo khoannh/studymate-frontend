@@ -12,10 +12,9 @@ function getToken() {
 }
 
 function buildHeaders(bearerToken, isMultipart = false) {
-    const headers = {
-        Accept: "application/json",
-    };
+    const headers = { Accept: "application/json" };
     if (isMultipart) headers["Content-Type"] = "multipart/form-data";
+
     const token = bearerToken || getToken();
     if (token) headers["Authorization"] = `Bearer ${token}`;
     return headers;
@@ -26,8 +25,10 @@ export async function getAllReports(bearerToken) {
     try {
         const headers = buildHeaders(bearerToken);
         const res = await axios.get(`${API_BASE}/report-management/reports`, { headers });
-        return res.data; // ApiResponse<List<Report>>
+        console.log("📩 [getAllReports] Response:", res.data);
+        return res.data;
     } catch (err) {
+        console.error("❌ [getAllReports] Error:", err);
         if (err.response?.data) return err.response.data;
         return { code: -1, message: "Get reports failed", result: [] };
     }
@@ -38,7 +39,7 @@ export async function getReportById(id, bearerToken) {
     try {
         const headers = buildHeaders(bearerToken);
         const res = await axios.get(`${API_BASE}/report-management/reports/${id}`, { headers });
-        return res.data; // ApiResponse<Report>
+        return res.data;
     } catch (err) {
         if (err.response?.data) return err.response.data;
         return { code: -1, message: "Get report failed", result: null };
@@ -55,7 +56,7 @@ export async function createReport(reportedUsername, content, evidenceFile, bear
         if (evidenceFile) formData.append("evidence", evidenceFile);
 
         const res = await axios.post(`${API_BASE}/report-management/reports`, formData, { headers });
-        return res.data; // ApiResponse<Report>
+        return res.data;
     } catch (err) {
         if (err.response?.data) return err.response.data;
         return { code: -1, message: "Create report failed", result: null };
@@ -67,22 +68,24 @@ export async function deleteReport(id, bearerToken) {
     try {
         const headers = buildHeaders(bearerToken);
         const res = await axios.delete(`${API_BASE}/report-management/reports/${id}`, { headers });
-        return res.data; // ApiResponse<String>
+        return res.data;
     } catch (err) {
         if (err.response?.data) return err.response.data;
         return { code: -1, message: "Delete report failed", result: null };
     }
 }
+
+/** ⚙️ Cập nhật report */
 export async function updateReport(id, updateData, bearerToken) {
     try {
-        const headers = buildHeaders(bearerToken, false);
+        const headers = buildHeaders(bearerToken);
         const body = {};
 
         if (updateData.content) body.content = updateData.content;
         if (updateData.status) body.status = updateData.status;
 
         const res = await axios.put(`${API_BASE}/report-management/reports/${id}`, body, { headers });
-        return res.data; // ApiResponse<Report>
+        return res.data;
     } catch (err) {
         if (err.response?.data) return err.response.data;
         return { code: -1, message: "Update report failed", result: null };

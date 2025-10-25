@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Table, Button, Modal, Spinner, Card, Image, Form } from "react-bootstrap";
 import { getAllReports, updateReport } from "../services/report";
 import { banAccount } from "../services/account";
-import Header from "../components/Header"; // ✅ import Header
+import Header from "../components/Header";
 import "../styles/reportManagement.css";
 
 const ReportManagementPage = () => {
@@ -16,7 +16,9 @@ const ReportManagementPage = () => {
         try {
             const res = await getAllReports();
             if (res.code === 200 || res.code === 0) {
-                setReports(res.result);
+                setReports(res.result || []);
+            } else {
+                console.error("⚠️ Unexpected response:", res);
             }
         } catch (err) {
             console.error("Error fetching reports:", err);
@@ -69,7 +71,7 @@ const ReportManagementPage = () => {
         if (!confirmBan) return;
 
         try {
-            const res = await banAccount(reportedUsername); // ✅ gọi theo username
+            const res = await banAccount(reportedUsername);
             if (res.code === 200 || res.code === 0) {
                 alert(`✅ User "${reportedUsername}" has been banned successfully!`);
                 await fetchReports();
@@ -96,7 +98,7 @@ const ReportManagementPage = () => {
 
     return (
         <>
-            <Header /> {/* ✅ Header luôn nằm trên cùng */}
+            <Header />
             <div className="report-page">
                 <Card className="report-card mx-auto shadow">
                     <Card.Body>
@@ -124,71 +126,75 @@ const ReportManagementPage = () => {
                                 </thead>
                                 <tbody>
                                 {reports.length > 0 ? (
-                                    reports.map((r) => (
-                                        <tr key={r.id}>
-                                            <td>{r.id}</td>
-                                            <td>{r.sender?.username || "—"}</td>
-                                            <td>{r.reported?.username || "—"}</td>
-                                            <td>{r.content}</td>
-                                            <td>
-                                                {r.evidence ? (
-                                                    <Button
-                                                        variant="outline-info"
+                                    reports.map((r) => {
+                                        const id = r.reportId || r.id; // ✅ fix ID ở đây
+                                        const reporterName = r.sender?.username || r.senderName || "—";
+                                        const reportedName = r.reported?.username || r.reportedName || "—";
+
+                                        return (
+                                            <tr key={id}>
+                                                <td>{id}</td>
+                                                <td>{reporterName}</td>
+                                                <td>{reportedName}</td>
+                                                <td>{r.content}</td>
+                                                <td>
+                                                    {r.evidence ? (
+                                                        <Button
+                                                            variant="outline-info"
+                                                            size="sm"
+                                                            onClick={() => handleViewEvidence(r)}
+                                                        >
+                                                            👁 View Evidence
+                                                        </Button>
+                                                    ) : (
+                                                        <span className="text-muted">No evidence</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    <Form.Select
                                                         size="sm"
-                                                        onClick={() => handleViewEvidence(r)}
+                                                        value={r.status || "PENDING"}
+                                                        onChange={(e) =>
+                                                            handleStatusChange(id, e.target.value)
+                                                        } // ✅ fix id chỗ này luôn
+                                                        style={{
+                                                            backgroundColor:
+                                                                r.status === "CHECKED"
+                                                                    ? "#d1e7dd"
+                                                                    : r.status === "REVIEWING"
+                                                                        ? "#fff3cd"
+                                                                        : "#f8d7da",
+                                                            borderColor:
+                                                                r.status === "CHECKED"
+                                                                    ? "#0f5132"
+                                                                    : r.status === "REVIEWING"
+                                                                        ? "#664d03"
+                                                                        : "#842029",
+                                                            color:
+                                                                r.status === "CHECKED"
+                                                                    ? "#0f5132"
+                                                                    : r.status === "REVIEWING"
+                                                                        ? "#664d03"
+                                                                        : "#842029",
+                                                        }}
                                                     >
-                                                        👁 View Evidence
+                                                        <option value="PENDING">PENDING</option>
+                                                        <option value="REVIEWING">REVIEWING</option>
+                                                        <option value="CHECKED">CHECKED</option>
+                                                    </Form.Select>
+                                                </td>
+                                                <td>
+                                                    <Button
+                                                        variant="danger"
+                                                        size="sm"
+                                                        onClick={() => handleBanUser(reportedName)}
+                                                    >
+                                                        🚫 Ban
                                                     </Button>
-                                                ) : (
-                                                    <span className="text-muted">No evidence</span>
-                                                )}
-                                            </td>
-                                            <td>
-                                                <Form.Select
-                                                    size="sm"
-                                                    value={r.status || "PENDING"}
-                                                    onChange={(e) =>
-                                                        handleStatusChange(r.id, e.target.value)
-                                                    }
-                                                    style={{
-                                                        backgroundColor:
-                                                            r.status === "CHECKED"
-                                                                ? "#d1e7dd"
-                                                                : r.status === "REVIEWING"
-                                                                    ? "#fff3cd"
-                                                                    : "#f8d7da",
-                                                        borderColor:
-                                                            r.status === "CHECKED"
-                                                                ? "#0f5132"
-                                                                : r.status === "REVIEWING"
-                                                                    ? "#664d03"
-                                                                    : "#842029",
-                                                        color:
-                                                            r.status === "CHECKED"
-                                                                ? "#0f5132"
-                                                                : r.status === "REVIEWING"
-                                                                    ? "#664d03"
-                                                                    : "#842029",
-                                                    }}
-                                                >
-                                                    <option value="PENDING">PENDING</option>
-                                                    <option value="REVIEWING">REVIEWING</option>
-                                                    <option value="CHECKED">CHECKED</option>
-                                                </Form.Select>
-                                            </td>
-                                            <td>
-                                                <Button
-                                                    variant="danger"
-                                                    size="sm"
-                                                    onClick={() =>
-                                                        handleBanUser(r.reported?.username)
-                                                    }
-                                                >
-                                                    🚫 Ban
-                                                </Button>
-                                            </td>
-                                        </tr>
-                                    ))
+                                                </td>
+                                            </tr>
+                                        );
+                                    })
                                 ) : (
                                     <tr>
                                         <td colSpan={7} className="text-center text-muted">

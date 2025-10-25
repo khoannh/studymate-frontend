@@ -124,3 +124,32 @@ export async function banAccount(username, bearerToken) {
         return { code: -1, message: "Ban account failed", result: null };
     }
 }
+
+export async function getAllAccounts(page = 0, size = 10, bearerToken) {
+    try {
+        const headers = buildHeaders(bearerToken);
+        const res = await axios.get(`${API_BASE}/account-management/account`, {
+            headers,
+            params: { page, size },
+        });
+        return res.data; // ApiResponse<GetAccountPageResponse>
+    } catch (err) {
+        console.error("Error in getAllAccounts:", err);
+        if (err.response?.data) return err.response.data;
+        return {
+            code: -1,
+            message: "Get all accounts failed",
+            result: { content: [] },
+        };
+    }
+}
+export async function unbanAccount(username, bearerToken) {
+    try {
+        const headers = buildHeaders(bearerToken);
+        const res = await axios.put(`${API_BASE}/account-management/accounts/${username}/unban`, {}, { headers });
+        return res.data; // ApiResponse<Void>
+    } catch (err) {
+        if (err.response?.data) return err.response.data;
+        return { code: -1, message: "Unban account failed", result: null };
+    }
+}
