@@ -8,8 +8,10 @@ export const getDocumentsByRoom = async (roomId, pageNumber = 0, pageSize = 3) =
     });
     return res.data;
   } catch (err) {
-    console.error('Error fetching documents:', err);
-    return { code: 500, message: 'Error fetching documents' };
+    if (err.response?.data) return err.response.data;
+    if (err.request)
+      return { code: -1, message: "No response from server", result: null };
+    return { code: -2, message: err.message, result: null };
   }
 };
 
