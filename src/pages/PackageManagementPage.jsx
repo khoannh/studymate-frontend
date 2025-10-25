@@ -6,8 +6,8 @@ import {
     updatePackage,
     deletePackage,
 } from "../services/package";
+import Header from "../components/Header"; // 🟢 Thêm header
 import "../styles/topicManagement.css";
-import Header from "../components/Header"; // 🟢 thêm header vào
 
 const PackageManagementPage = () => {
     const [packages, setPackages] = useState([]);
@@ -21,17 +21,19 @@ const PackageManagementPage = () => {
         price: "",
     });
 
-    // 🧩 Lấy dữ liệu packages từ backend
+    // 🧩 Lấy danh sách gói token từ backend
     const fetchPackages = async () => {
         try {
             const res = await getAllPackages();
             if (res.code === 200 || res.code === 0) {
-                setPackages(res.result);
+                setPackages(res.result || []);
             } else {
                 console.error("Unexpected response:", res);
+                alert("❌ Failed to load packages!");
             }
         } catch (err) {
             console.error("Error fetching packages:", err);
+            alert("⚠️ Error fetching packages!");
         } finally {
             setLoading(false);
         }
@@ -83,14 +85,17 @@ const PackageManagementPage = () => {
 
             if (editingPackage) {
                 await updatePackage(editingPackage.id, payload);
+                alert("✅ Package updated successfully!");
             } else {
                 await createPackage(payload);
+                alert("✅ Package created successfully!");
             }
 
             await fetchPackages();
             handleCloseModal();
         } catch (err) {
             console.error("Error saving package:", err);
+            alert("⚠️ Error saving package!");
         }
     };
 
@@ -98,24 +103,29 @@ const PackageManagementPage = () => {
         if (!window.confirm("Are you sure you want to delete this package?")) return;
         try {
             await deletePackage(id);
+            alert("🗑️ Package deleted successfully!");
             await fetchPackages();
         } catch (err) {
             console.error("Error deleting package:", err);
+            alert("⚠️ Error deleting package!");
         }
     };
 
     if (loading) {
         return (
-            <div className="topic-page d-flex justify-content-center align-items-center">
-                <Spinner animation="border" />
-                <p className="ms-2">Loading packages...</p>
-            </div>
+            <>
+                <Header />
+                <div className="topic-page d-flex justify-content-center align-items-center">
+                    <Spinner animation="border" />
+                    <p className="ms-2">Loading packages...</p>
+                </div>
+            </>
         );
     }
 
     return (
         <>
-            <Header /> {/* 🟢 thêm header ở đây */}
+            <Header /> {/* ✅ Header hiển thị cố định trên mọi trang */}
             <div className="topic-page">
                 <Card className="topic-card mx-auto shadow">
                     <Card.Body>
@@ -123,7 +133,7 @@ const PackageManagementPage = () => {
                             <div>
                                 <h3 className="topic-title mb-0">📦 Package Management</h3>
                                 <p className="topic-subtitle text-muted mb-0">
-                                    Create, update and manage all packages easily
+                                    Create, update and manage all token packages
                                 </p>
                             </div>
                             <Button className="btn-add-topic" onClick={() => handleOpenModal()}>
@@ -151,7 +161,13 @@ const PackageManagementPage = () => {
                                             <td>{p.name}</td>
                                             <td>{p.description}</td>
                                             <td>{p.tokenAmount}</td>
-                                            <td>${p.price?.toFixed(2)}</td>
+                                            <td>
+                                                {p.price?.toLocaleString("vi-VN", {
+                                                    style: "currency",
+                                                    currency: "VND",
+                                                    maximumFractionDigits: 0,
+                                                })}
+                                            </td>
                                             <td>
                                                 <Button
                                                     variant="outline-warning"
@@ -183,7 +199,7 @@ const PackageManagementPage = () => {
                     </Card.Body>
                 </Card>
 
-                {/* Modal */}
+                {/* 🧩 Modal thêm/sửa package */}
                 <Modal show={showModal} onHide={handleCloseModal} centered>
                     <Modal.Header closeButton>
                         <Modal.Title className="fw-bold">
