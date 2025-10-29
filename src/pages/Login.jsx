@@ -162,18 +162,18 @@ const Login = () => {
                                         )}
                                     </Button>
 
-                                    {/* Đường kẻ phân tách */}
+                                    {/* Đường kẻ phân tách
                                     <div className="divider">
                                         <span>hoặc</span>
                                     </div>
 
                                     {/* Đăng nhập với Google */}
-                                    <div className="social-login mb-3">
+                                    {/* <div className="social-login mb-3">
                                         <Button variant="outline-secondary" className="social-btn w-100">
                                             <i className="bi bi-google me-2"></i>
                                             Đăng nhập với Google
                                         </Button>
-                                    </div>
+                                    </div> */} 
 
                                     {/* Liên kết đăng ký */}
                                     <div className="text-center">

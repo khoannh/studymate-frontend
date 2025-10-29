@@ -1,7 +1,25 @@
 import React, { useState, useEffect } from "react";
-import { Modal, Table, Spinner, Button } from "react-bootstrap";
+import {
+  Modal,
+  Table,
+  Button,
+  Spin,
+  Input,
+  Typography,
+  Space,
+  message,
+} from "antd";
+import {
+  UsergroupAddOutlined,
+  LeftOutlined,
+  RightOutlined,
+  ExclamationCircleOutlined,
+  DeleteOutlined,
+} from "@ant-design/icons";
 import { getMembersByRoom, kickMember } from "../services/rooms";
 import { useToast } from "../context/ToastContext";
+
+const { Text } = Typography;
 
 const RoomMembersModal = ({ show, onHide, roomId, isOwner, currentUser }) => {
   const toast = useToast();
@@ -49,110 +67,160 @@ const RoomMembersModal = ({ show, onHide, roomId, isOwner, currentUser }) => {
 
   // === 🧨 KICK THÀNH VIÊN ===
   const handleKick = async (memberId, username) => {
-    if (!window.confirm(`Bạn có chắc muốn kick "${username}" khỏi phòng không?`)) return;
-    try {
-      const res = await kickMember(roomId, memberId);
-      if (res.code === 200) {
-        toast.showToast({ message: res.message || "Đã kick thành viên", variant: "success" });
-        fetchMembers(page); // reload danh sách
-      } else {
-        toast.showToast({ message: res.message || "Kick thất bại", variant: "warning" });
-      }
-    } catch (err) {
-      toast.showToast({ message: "Lỗi khi kick thành viên", variant: "danger" });
-    }
+    Modal.confirm({
+      title: "Xác nhận kick thành viên",
+      icon: <ExclamationCircleOutlined />,
+      content: `Bạn có chắc muốn kick "${username}" khỏi phòng không?`,
+      okText: "Xác nhận",
+      cancelText: "Hủy",
+      okButtonProps: { danger: true },
+      onOk: async () => {
+        try {
+          const res = await kickMember(roomId, memberId);
+          if (res.code === 200) {
+            toast.showToast({
+              message: res.message || "Đã kick thành viên",
+              variant: "success",
+            });
+            fetchMembers(page);
+          } else {
+            toast.showToast({
+              message: res.message || "Kick thất bại",
+              variant: "warning",
+            });
+          }
+        } catch (err) {
+          toast.showToast({
+            message: "Lỗi khi kick thành viên",
+            variant: "danger",
+          });
+        }
+      },
+    });
   };
 
-
   return (
-    <Modal show={show} onHide={onHide} size="md" centered>
-      <Modal.Header closeButton>
-        <Modal.Title>👥 Danh sách thành viên</Modal.Title>
-      </Modal.Header>
+    <Modal
+      open={show}
+      onCancel={onHide}
+      width={700}
+      centered
+      footer={null}
+      title={
+        <span style={{ fontWeight: 600, fontSize: "1.2rem" }}>
+          <UsergroupAddOutlined /> Danh sách thành viên
+        </span>
+      }
+      styles={{
+        body: { padding: "20px" },
+      }}
+    >
+      {loading ? (
+        <div className="flex justify-center items-center py-5">
+          <Spin size="large" />
+          <Text type="secondary" className="ml-2">
+            Đang tải...
+          </Text>
+        </div>
+      ) : members.length === 0 ? (
+        <div className="text-center text-gray-500 py-3">
+          Không có thành viên nào trong phòng.
+        </div>
+      ) : (
+        <>
+          <Table
+            dataSource={members}
+            rowKey="accountID"
+            bordered
+            pagination={false}
+            size="middle"
+            columns={[
+              {
+                title: "#",
+                dataIndex: "index",
+                render: (_, __, i) => i + 1 + page * 5,
+                width: 60,
+                align: "center",
+              },
+              {
+                title: "Tên người dùng",
+                dataIndex: "username",
+                align: "center",
+              },
+              {
+                title: "Ngày tham gia",
+                dataIndex: "joinedAt",
+                align: "center",
+                render: (value) =>
+                  new Date(value).toLocaleString("vi-VN", {
+                    hour12: false,
+                  }),
+              },
+              ...(isOwner
+                ? [
+                  {
+                    title: "Hành động",
+                    align: "center",
+                    render: (_, m) =>
+                      currentUser &&
+                      m.username !== currentUser.username && (
+                        <Button
+                          type="text"
+                          danger
+                          icon={<DeleteOutlined style={{ fontSize: 18 }} />}
+                          onClick={() => handleKick(m.accountID, m.username)}
+                        />
+                      ),
+                  },
+                ]
+                : []),
+            ]}
+          />
 
-      <Modal.Body>
-        {loading ? (
-          <div className="text-center py-3">
-            <Spinner animation="border" size="sm" /> Đang tải...
-          </div>
-        ) : members.length === 0 ? (
-          <div className="text-center text-muted small">
-            Không có thành viên nào trong phòng.
-          </div>
-        ) : (
-          <Table bordered hover responsive size="sm" className="text-center align-middle">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Tên người dùng</th>
-                <th>Ngày tham gia</th>
-                {isOwner && <th>Hành động</th>} {/* 🟢 chỉ hiện khi là chủ phòng */}
-              </tr>
-            </thead>
-            <tbody>
-              {members.map((m, i) => (
-                <tr key={m.accountID}>
-                  <td>{i + 1 + page * 5}</td>
-                  <td>{m.username}</td>
-                  <td>{new Date(m.joinedAt).toLocaleString()}</td>
-                  {isOwner && currentUser && m.username !== currentUser.username && (
-                    <td>
-                      <Button
-                        variant="outline-danger"
-                        size="sm"
-                        onClick={() => handleKick(m.accountID, m.username)}
-                      >
-                        Kick
-                      </Button>
-                    </td>
-                  )}
-
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        )}
-
-        {/* === PHÂN TRANG === */}
-        {!loading && totalPages > 1 && (
-          <div className="pagination-controls d-flex justify-content-center align-items-center gap-3 mt-3">
-            <Button
-              variant="outline-primary"
-              size="sm"
-              disabled={page === 0}
-              onClick={() => handlePageChange(page - 1)}
+          {/* === PHÂN TRANG === */}
+          {totalPages > 1 && (
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                gap: "12px",
+                marginTop: "16px",
+              }}
             >
-              <i className="bi bi-chevron-left"></i> Prev
-            </Button>
+              <Button
+                icon={<LeftOutlined />}
+                disabled={page === 0}
+                onClick={() => handlePageChange(page - 1)}
+              >
+                Prev
+              </Button>
 
-            <div className="d-flex align-items-center gap-2">
-              <input
-                type="number"
-                className="form-control text-center"
-                style={{ width: "60px" }}
-                value={pageInput}
-                onChange={(e) => setPageInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
+              <Space>
+                <Input
+                  type="number"
+                  value={pageInput}
+                  onChange={(e) => setPageInput(e.target.value)}
+                  onPressEnter={() => {
                     const p = parseInt(pageInput, 10) - 1;
                     if (!isNaN(p)) handlePageChange(p);
-                  }
-                }}
-              />
-              <span className="text-muted small">/ {totalPages}</span>
-            </div>
+                  }}
+                  style={{ width: 70, textAlign: "center" }}
+                />
+                <Text type="secondary">/ {totalPages}</Text>
+              </Space>
 
-            <Button
-              variant="outline-primary"
-              size="sm"
-              disabled={page + 1 >= totalPages}
-              onClick={() => handlePageChange(page + 1)}
-            >
-              Next <i className="bi bi-chevron-right"></i>
-            </Button>
-          </div>
-        )}
-      </Modal.Body>
+              <Button
+                icon={<RightOutlined />}
+                disabled={page + 1 >= totalPages}
+                onClick={() => handlePageChange(page + 1)}
+              >
+                Next
+              </Button>
+            </div>
+          )}
+        </>
+      )}
     </Modal>
   );
 };

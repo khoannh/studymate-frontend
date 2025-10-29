@@ -1,28 +1,33 @@
+// src/components/RoomList.jsx
 import React, { useEffect, useState, useRef } from 'react';
-import { Row, Col, Button, Card, Spinner, Modal } from 'react-bootstrap';
+import { Row, Col, Card, Button, Spin, Modal, Avatar, Pagination, Typography, Badge, Space, Tag, Divider } from 'antd';
+import { GlobalOutlined, LockFilled, TeamOutlined, CloseOutlined, RightOutlined, UserOutlined , CalendarOutlined} from '@ant-design/icons';
 import { useToast } from '../context/ToastContext';
 import { getRooms, getRoomById, joinRoom } from '../services/rooms';
 import '../styles/roomdetailmodal.css';
 import { useAuth } from '../context/AuthContext';
 
+const { Title, Text } = Typography;
+
 const RoomList = ({ refreshSignal = 0 }) => {
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
+
   const [page, setPage] = useState(0);
   const [size] = useState(9);
   const [totalPages, setTotalPages] = useState(0);
-  const [pageInput, setPageInput] = useState(1);
+  const [totalElements, setTotalElements] = useState(0);
+
   const toast = useToast();
+  const { requireLogin } = useAuth();
 
   const [showModal, setShowModal] = useState(false);
   const [selectedRoom, setSelectedRoom] = useState(null);
   const [modalLoading, setModalLoading] = useState(false);
 
-  const { requireLogin } = useAuth();
-
   const mountedRef = useRef(false);
 
-  // 🧩 Hàm lấy danh sách phòng
+  // Fetch rooms
   const fetchRooms = async (requestedPage = 0) => {
     setLoading(true);
     try {
@@ -31,6 +36,7 @@ const RoomList = ({ refreshSignal = 0 }) => {
         const result = resp.result || {};
         setRooms(result.content || []);
         setTotalPages(result.totalPages ?? 0);
+        setTotalElements(result.totalElements ?? 0);
       } else {
         toast.showToast({
           message: resp?.message || 'Lỗi khi lấy danh sách phòng',
@@ -44,52 +50,52 @@ const RoomList = ({ refreshSignal = 0 }) => {
     }
   };
 
-  // 🔍 Mở modal xem chi tiết phòng
+  // Open room modal
   const openRoomModal = async (roomId) => {
     requireLogin(async () => {
-    setShowModal(true);
-    setModalLoading(true);
-    setSelectedRoom(null);
-    try {
-      const resp = await getRoomById(roomId);
-      if (resp?.code === 0 || resp?.code === 200) {
-        setSelectedRoom(resp.result);
-      } else {
-        toast.showToast({ message: resp?.message || 'Không thể lấy thông tin phòng', variant: 'danger' });
+      setShowModal(true);
+      setModalLoading(true);
+      setSelectedRoom(null);
+      try {
+        const resp = await getRoomById(roomId);
+        if (resp?.code === 0 || resp?.code === 200) {
+          setSelectedRoom(resp.result);
+        } else {
+          toast.showToast({ message: resp?.message || 'Không thể lấy thông tin phòng', variant: 'danger' });
+          setShowModal(false);
+        }
+      } catch {
+        toast.showToast({ message: 'Lỗi khi lấy chi tiết phòng', variant: 'danger' });
         setShowModal(false);
+      } finally {
+        setModalLoading(false);
       }
-    } catch {
-      toast.showToast({ message: 'Lỗi khi lấy chi tiết phòng', variant: 'danger' });
-      setShowModal(false);
-    } finally {
-      setModalLoading(false);
-    }
     });
   };
 
- const handleJoinRoom = (roomId) => {
-  requireLogin(async () => {
-    if (showModal) setModalLoading(true);
-    else setLoading(true);
+  // Join room
+  const handleJoinRoom = (roomId) => {
+    requireLogin(async () => {
+      if (showModal) setModalLoading(true);
+      else setLoading(true);
 
-    try {
-      const resp = await joinRoom(roomId);
-      if (resp?.code === 0 || resp?.code === 200) {
-        toast.showToast({ message: resp.message || 'Tham gia phòng thành công!', variant: 'success' });
-        if (showModal) setShowModal(false);
-        fetchRooms(page);
-      } else {
-        toast.showToast({ message: resp?.message || 'Không thể tham gia phòng', variant: 'danger' });
+      try {
+        const resp = await joinRoom(roomId);
+        if (resp?.code === 0 || resp?.code === 200) {
+          toast.showToast({ message: resp.message || 'Tham gia phòng thành công!', variant: 'success' });
+          if (showModal) setShowModal(false);
+          fetchRooms(page);
+        } else {
+          toast.showToast({ message: resp?.message || 'Không thể tham gia phòng', variant: 'danger' });
+        }
+      } catch {
+        toast.showToast({ message: 'Đã xảy ra lỗi khi tham gia phòng', variant: 'danger' });
+      } finally {
+        if (showModal) setModalLoading(false);
+        else setLoading(false);
       }
-    } catch {
-      toast.showToast({ message: 'Đã xảy ra lỗi khi tham gia phòng', variant: 'danger' });
-    } finally {
-      if (showModal) setModalLoading(false);
-      else setLoading(false);
-    }
-  });
-};
-
+    });
+  };
 
   useEffect(() => {
     mountedRef.current = true;
@@ -99,18 +105,14 @@ const RoomList = ({ refreshSignal = 0 }) => {
     };
   }, []);
 
-  // Khi có tín hiệu refresh từ trang cha (Home)
   useEffect(() => {
     if (!mountedRef.current) return;
     setPage(0);
     fetchRooms(0);
   }, [refreshSignal]);
 
-  useEffect(() => {
-    setPageInput(page + 1);
-  }, [page]);
-
-  const handlePageChange = (newPage) => {
+  const handlePageChange = (newPageOneBased) => {
+    const newPage = newPageOneBased - 1;
     if (newPage >= 0 && newPage < totalPages && newPage !== page && !loading) {
       setPage(newPage);
       fetchRooms(newPage);
@@ -119,180 +121,213 @@ const RoomList = ({ refreshSignal = 0 }) => {
 
   return (
     <>
-      {/* ===== DANH SÁCH PHÒNG ===== */}
-      <Row className="g-4">
-        {loading && (
-          <div className="text-center w-100 py-4">
-            <Spinner animation="border" /> Đang tải...
+      <Row gutter={[32, 32]}>
+        {loading ? (
+          <div style={{ width: '100%', textAlign: 'center', padding: 48 }}>
+            <Spin size="large" />
           </div>
-        )}
-        {!loading && rooms.length === 0 && <div className="text-center w-100 py-4">Chưa có phòng nào.</div>}
-        {!loading &&
+        ) : rooms.length === 0 ? (
+          <div style={{ width: '100%', textAlign: 'center', padding: 48 }}>Chưa có phòng nào.</div>
+        ) : (
           rooms.map((r) => (
-            <Col md={4} key={r.roomID || r.id || r.roomId}>
-              <Card className="room-card shadow-sm border-0 rounded-4 hover-scale">
-                <Card.Body className="p-4">
-                  <div className="d-flex justify-content-between align-items-start mb-3">
-                    <div>
-                      <h5 className="fw-bold mb-1 text-dark">{r.roomName || r.name}</h5>
-                      <div className="text-muted small">{r.topic || 'Chưa có chủ đề'}</div>
-                    </div>
-                    <div className="text-end">
-                      <div className="small text-muted mb-1">
-                        <i className={`bi ${r.public ? 'bi-globe' : 'bi-lock-fill'} me-1`}></i>
-                        {r.public ? 'Công khai' : 'Riêng tư'}
-                      </div>
-                      <div className="fw-semibold small">
-                        <i className="bi bi-people-fill text-success me-1"></i>
-                        {(r.numberOfMembers ?? 0)}/{(r.maxNumberOfMembers ?? '-')} thành viên
-                      </div>
-                    </div>
+            <Col xs={24} sm={12} md={8} key={r.roomID || r.id || r.roomId}>
+              <Card
+                hoverable
+                styles={{ body: { padding: 28 } }}
+                style={{
+                  borderRadius: 16,
+                  boxShadow: '0 8px 20px rgba(0,0,0,0.08)',
+                  transition: 'transform 0.2s ease',
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-4px)')}
+                onMouseLeave={(e) => (e.currentTarget.style.transform = 'translateY(0)')}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 18 }}>
+                  <div>
+                    <Title level={4} style={{ margin: 0 }}>{r.roomName || r.name}</Title>
+                    <Text type="secondary" style={{ fontSize: 14 }}>{r.topic || 'Chưa có chủ đề'}</Text>
                   </div>
 
-                  <div className="d-flex justify-content-between align-items-center mt-4">
-                    <Button
-                      variant="outline-primary"
-                      className="rounded-pill px-3"
-                      onClick={() => openRoomModal(r.roomID || r.id || r.roomId)}
-                    >
-                      Xem chi tiết
-                    </Button>
-                    <Button
-                      variant="primary"
-                      className="rounded-pill px-4 fw-semibold"
-                      onClick={() => handleJoinRoom(r.roomID || r.id || r.roomId)}
-                    >
-                      Tham gia
-                    </Button>
+                  <div style={{ textAlign: 'right' }}>
+                    <div style={{ fontSize: 13, color: '#888', marginBottom: 8 }}>
+                      {r.public ? (
+                        <><GlobalOutlined style={{ marginRight: 6, fontSize: 16 }} />Công khai</>
+                      ) : (
+                        <><LockFilled style={{ marginRight: 6, fontSize: 16 }} />Riêng tư</>
+                      )}
+                    </div>
+
+                    <div style={{ fontWeight: 600, fontSize: 14 }}>
+                      <TeamOutlined style={{ color: '#52c41a', marginRight: 6, fontSize: 15 }} />
+                      {(r.numberOfMembers ?? 0)}/{(r.maxNumberOfMembers ?? '-')}
+                    </div>
                   </div>
-                </Card.Body>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 16 }}>
+                  <Button size="large" onClick={() => openRoomModal(r.roomID || r.id || r.roomId)}>
+                    Xem chi tiết
+                  </Button>
+                  <Button type="primary" size="large" onClick={() => handleJoinRoom(r.roomID || r.id || r.roomId)}>
+                    Tham gia
+                  </Button>
+                </div>
               </Card>
             </Col>
-          ))}
+          ))
+        )}
       </Row>
 
-      {/* ===== PHÂN TRANG ===== */}
       {!loading && totalPages > 1 && (
-        <div className="d-flex justify-content-center align-items-center gap-3 mt-4">
-          <Button
-            variant="outline-primary"
-            className="rounded-pill px-3"
-            disabled={page === 0}
-            onClick={() => handlePageChange(page - 1)}
-          >
-            <i className="bi bi-chevron-left"></i> Trước
-          </Button>
-
-          <div className="d-flex align-items-center gap-2">
-            <input
-              type="number"
-              className="form-control text-center"
-              style={{ width: '70px' }}
-              value={pageInput}
-              onChange={(e) => setPageInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  const p = parseInt(pageInput, 10) - 1;
-                  if (!isNaN(p)) handlePageChange(p);
-                }
-              }}
-            />
-            <span className="text-muted small">/ {totalPages}</span>
-          </div>
-
-          <Button
-            variant="outline-primary"
-            className="rounded-pill px-3"
-            disabled={page + 1 >= totalPages}
-            onClick={() => handlePageChange(page + 1)}
-          >
-            Tiếp <i className="bi bi-chevron-right"></i>
-          </Button>
+        <div style={{ display: 'flex', justifyContent: 'center', marginTop: 28 }}>
+          <Pagination
+            current={page + 1}
+            pageSize={size}
+            total={totalElements}
+            showSizeChanger={false}
+            onChange={handlePageChange}
+            showQuickJumper
+            itemRender={(page, type, originalElement) => {
+              if (type === 'prev') return <Button icon={<LeftOutlined />}>Trước</Button>;
+              if (type === 'next') return <Button icon={<RightOutlined />}>Tiếp</Button>;
+              return originalElement;
+            }}
+          />
         </div>
       )}
 
-      {/* ===== MODAL CHI TIẾT PHÒNG ===== */}
-      <Modal show={showModal} onHide={() => setShowModal(false)} centered className="room-detail-modal">
-        <Modal.Header closeButton className="border-0 pb-0">
-          <Modal.Title className="fw-bold fs-4 text-primary">
-            {selectedRoom ? selectedRoom.roomName || selectedRoom.name : 'Chi tiết phòng'}
-          </Modal.Title>
-        </Modal.Header>
+      {/* ===== MODAL CHI TIẾT PHÒNG - ĐÃ FIX THEO YÊU CẦU ===== */}
+<Modal
+  open={showModal}
+  onCancel={() => setShowModal(false)}
+  footer={null}
+  centered
+  width={560}
+  styles={{
+    body: { padding: 24 },
+  }}
+  closeIcon={
+    <CloseOutlined style={{ fontSize: 16, color: '#8c8c8c' }} />
+  }
+>
+  {modalLoading ? (
+    <div style={{ textAlign: 'center', padding: '40px 0' }}>
+      <Spin size="large" />
+      <Text type="secondary" style={{ display: 'block', marginTop: 16 }}>
+        Đang tải chi tiết phòng...
+      </Text>
+    </div>
+  ) : (
+    selectedRoom && (
+      <div style={{ lineHeight: 1.6 }}>
+        {/* Header */}
+        <div style={{ marginBottom: 20 }}>
+          <Space align="center" size={12}>
+            <Title level={3} style={{ margin: 0, fontWeight: 600 }}>
+              {selectedRoom.roomName || selectedRoom.name}
+            </Title>
+            <Tag
+              color={selectedRoom.public ? 'green' : 'volcano'}
+              icon={selectedRoom.public ? <GlobalOutlined /> : <LockFilled />}
+              style={{ fontWeight: 500 }}
+            >
+              {selectedRoom.public ? 'Công khai' : 'Riêng tư'}
+            </Tag>
+          </Space>
+        </div>
 
-        <Modal.Body className="px-4 pt-2 pb-4">
-          {modalLoading && (
-            <div className="text-center my-3">
-              <Spinner animation="border" variant="primary" />
-            </div>
-          )}
-          {!modalLoading && selectedRoom && (
-            <>
-              <div className="d-flex justify-content-between align-items-center mb-3">
-                <div className="d-flex align-items-center gap-2">
-                  <i
-                    className={`bi ${selectedRoom.public ? 'bi-globe2 text-success' : 'bi-lock-fill text-danger'} fs-5`}
-                  ></i>
-                  <span className="fw-semibold">
-                    {selectedRoom.public ? 'Phòng công khai' : 'Phòng riêng tư'}
-                  </span>
-                </div>
-                <span
-                  className="badge text-white border-0 px-3 py-2"
-                  style={{ backgroundColor: '#ff5f13' }}
-                >
-                  <i className="bi bi-people-fill me-1 text-white"></i>
-                  {selectedRoom.numberOfMembers ?? 0}/{selectedRoom.maxNumberOfMembers ?? '-'} thành viên
-                </span>
-              </div>
+        <Divider style={{ margin: '16px 0' }} />
 
-              <div className="bg-light rounded-4 p-3 mb-4">
-                <p className="mb-2 text-secondary small">Chủ đề</p>
-                <h6 className="fw-semibold mb-3">{selectedRoom.topic || 'Chưa có chủ đề'}</h6>
-                <p className="mb-2 text-secondary small">Mô tả</p>
-                <p className="text-dark mb-0">{selectedRoom.roomDescription || 'Không có mô tả.'}</p>
-              </div>
+        {/* Thông tin - 2 cột */}
+        <Row gutter={24}>
+          <Col span={12}>
+            <Space direction="vertical" size={4}>
+              <Text type="secondary" strong>Chủ đề</Text>
+              <Text style={{ fontSize: 15, fontWeight: 500 }}>
+                {selectedRoom.topic || 'Chưa có chủ đề'}
+              </Text>
+            </Space>
+          </Col>
 
-              <div className="d-flex flex-wrap gap-3 align-items-center justify-content-between">
-                <div className="text-secondary small">
-                  <i className="bi bi-person-workspace me-1"></i>
-                  Chủ phòng:{' '}
-                  <span className="fw-semibold text-dark">
-                    {selectedRoom.ownerName || 'Không rõ'}
-                  </span>
-                </div>
+          <Col span={12}>
+            <Space direction="vertical" size={4}>
+              <Text type="secondary" strong>Thành viên</Text>
+              <Text style={{ fontSize: 15, fontWeight: 600, color: '#52c41a' }}>
+                <TeamOutlined /> {selectedRoom.numberOfMembers ?? 0}/{selectedRoom.maxNumberOfMembers ?? '-'}
+              </Text>
+            </Space>
+          </Col>
 
-                <div className="text-secondary small">
-                  <i className="bi bi-calendar-event me-1"></i>
-                  Ngày tạo:{' '}
-                  <span className="fw-semibold text-dark">
-                    {selectedRoom.createdAt
-                      ? new Date(selectedRoom.createdAt).toLocaleDateString()
-                      : 'Không có dữ liệu'}
-                  </span>
-                </div>
-              </div>
-            </>
-          )}
-        </Modal.Body>
+          <Col span={12} style={{ marginTop: 16 }}>
+            <Space direction="vertical" size={4}>
+              <Text type="secondary" strong>Chủ phòng</Text>
+              <Text style={{ fontSize: 15 }}>
+                <UserOutlined /> {selectedRoom.ownerName || 'Không rõ'}
+              </Text>
+            </Space>
+          </Col>
 
-        <Modal.Footer className="border-0 pt-0 d-flex justify-content-between px-4">
-          <Button
-            variant="outline-secondary"
-            className="rounded-pill px-4"
-            onClick={() => setShowModal(false)}
+          <Col span={12} style={{ marginTop: 16 }}>
+            <Space direction="vertical" size={4}>
+              <Text type="secondary" strong>Ngày tạo</Text>
+              <Text style={{ fontSize: 15 }}>
+                <CalendarOutlined style={{ marginRight: 6, color: '#1890ff' }} />
+                {selectedRoom.createdAt
+                  ? new Date(selectedRoom.createdAt).toLocaleDateString('vi-VN', {
+                      day: '2-digit',
+                      month: '2-digit',
+                      year: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })
+                  : 'Không rõ'}
+              </Text>
+            </Space>
+          </Col>
+        </Row>
+
+        <Divider style={{ margin: '20px 0' }} />
+
+        {/* Mô tả */}
+        <div style={{ marginBottom: 28 }}>
+          <Text type="secondary" strong>Mô tả</Text>
+          <div
+            style={{
+              marginTop: 8,
+              padding: 14,
+              background: '#f8f9fa',
+              borderRadius: 10,
+              border: '1px solid #f0f0f0',
+              minHeight: 60,
+            }}
           >
-            Đóng
-          </Button>
+            <Text style={{ color: '#595959' }}>
+              {selectedRoom.roomDescription || 'Không có mô tả.'}
+            </Text>
+          </div>
+        </div>
+
+        {/* Nút hành động - CHỈ CÒN "Tham gia" */}
+        <div style={{ textAlign: 'right' }}>
           <Button
-            variant="primary"
-            className="rounded-pill px-4 fw-semibold"
-            onClick={() => selectedRoom && handleJoinRoom(selectedRoom.roomID || selectedRoom.id || selectedRoom.roomId)}
-            disabled={modalLoading}
+            type="primary"
+            size="large"
+            onClick={() => handleJoinRoom(selectedRoom.roomID || selectedRoom.id)}
+            loading={modalLoading}
+            style={{
+              borderRadius: 8,
+              fontWeight: 600,
+              minWidth: 140,
+              boxShadow: '0 2px 0 rgba(22, 119, 255, 0.1)',
+            }}
           >
-            {modalLoading ? <Spinner animation="border" size="sm" /> : 'Tham gia phòng'}
+            {modalLoading ? 'Đang tham gia...' : 'Tham gia ngay'}
           </Button>
-        </Modal.Footer>
-      </Modal>
+        </div>
+      </div>
+    )
+  )}
+</Modal>
     </>
   );
 };

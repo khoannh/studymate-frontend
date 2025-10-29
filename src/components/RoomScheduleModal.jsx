@@ -1,15 +1,40 @@
 import React, { useState, useEffect } from "react";
-import { Modal, Button, Form, Spinner, Alert } from "react-bootstrap";
+import {
+  Modal,
+  Button,
+  Form,
+  Input,
+  DatePicker,
+  Tag,
+  List,
+  Space,
+  Typography,
+  Alert,
+  Pagination,
+  Spin,
+  message,
+  Card,
+} from "antd";
+import {
+  CalendarOutlined,
+  ClockCircleOutlined,
+  LinkOutlined,
+  PlusOutlined,
+} from "@ant-design/icons";
+import dayjs from "dayjs";
 import { getSchedulesByRoom, createSchedule } from "../services/schedule";
 import { useToast } from "../context/ToastContext";
 
+const { TextArea } = Input;
+const { Title, Text } = Typography;
+
 const statusColors = {
-  "CHƯA_BẮT_ĐẦU": "secondary",
+  "CHƯA_BẮT_ĐẦU": "default",
   "ĐANG_DIỄN_RA": "success",
-  "ĐÃ_KẾT_THÚC": "danger",
-  "Chưa bắt đầu": "secondary",
+  "ĐÃ_KẾT_THÚC": "error",
+  "Chưa bắt đầu": "default",
   "Đang diễn ra": "success",
-  "Đã kết thúc": "danger",
+  "Đã kết thúc": "error",
 };
 
 const RoomScheduleModal = ({ show, onHide, roomId }) => {
@@ -18,24 +43,15 @@ const RoomScheduleModal = ({ show, onHide, roomId }) => {
   const [schedules, setSchedules] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // --- Phân trang ---
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [pageInput, setPageInput] = useState(1);
 
-  // --- Tạo lịch học ---
   const [showCreateForm, setShowCreateForm] = useState(false);
-  const [form, setForm] = useState({
-    title: "",
-    description: "",
-    meetingLink: "",
-    startTime: "",
-    endTime: "",
-  });
+  const [form] = Form.useForm();
 
   const [emailNotice, setEmailNotice] = useState(false);
 
-  // 🔹 Lấy danh sách lịch học theo phòng (có phân trang)
+  // 🔹 Fetch schedules
   const fetchSchedules = async (pageNum = 0) => {
     if (!roomId) return;
     setLoading(true);
@@ -46,60 +62,51 @@ const RoomScheduleModal = ({ show, onHide, roomId }) => {
       });
       if (res.code === 200 && res.result) {
         setSchedules(res.result.schedules || []);
-        setPage(res.result.pageNumber || 0);
+        setPage((res.result.pageNumber || 0) + 1);
         setTotalPages(res.result.totalPages || 1);
-        setPageInput((res.result.pageNumber || 0) + 1);
       } else {
         setSchedules([]);
       }
     } catch (err) {
       console.error(err);
+      message.error("Không thể tải danh sách lịch học");
     } finally {
       setLoading(false);
     }
   };
 
-  // 🔹 Chuyển trang
-  const handlePageChange = (newPage) => {
-    if (newPage >= 0 && newPage < totalPages) fetchSchedules(newPage);
-  };
-
-  // 🔹 Khi mở modal → load danh sách
   useEffect(() => {
     if (show) fetchSchedules(0);
   }, [show]);
 
-  // 🔹 Reload khi form đóng
   useEffect(() => {
-    if (!showCreateForm && show) fetchSchedules(page);
+    if (!showCreateForm && show) fetchSchedules(page - 1);
   }, [showCreateForm]);
 
-  // 🔹 Tạo lịch học mới
-  const handleCreateSchedule = async (e) => {
-    e.preventDefault();
+  // 🔹 Submit create schedule
+  const handleCreateSchedule = async (values) => {
     try {
-      const res = await createSchedule(roomId, form);
+      const payload = {
+        title: values.title,
+        description: values.description,
+        meetingLink: values.meetingLink,
+        startTime: values.time[0].toISOString(),
+        endTime: values.time[1].toISOString(),
+      };
+      const res = await createSchedule(roomId, payload);
+
       if (res.code === 200 || res.code === 201) {
         toast.showToast({
-          message: " Tạo lịch học thành công!",
+          message: "Tạo lịch học thành công!",
           variant: "success",
         });
-
         setShowCreateForm(false);
-        setForm({
-          title: "",
-          description: "",
-          meetingLink: "",
-          startTime: "",
-          endTime: "",
-        });
+        form.resetFields();
 
-        // Hiển thị thông báo gửi mail
         setEmailNotice(true);
         setTimeout(() => setEmailNotice(false), 4000);
 
-        // Reload danh sách
-        setTimeout(() => fetchSchedules(page), 300);
+        setTimeout(() => fetchSchedules(page - 1), 300);
       } else {
         toast.showToast({
           message: res.message || "Không thể tạo lịch học",
@@ -108,187 +115,174 @@ const RoomScheduleModal = ({ show, onHide, roomId }) => {
       }
     } catch (err) {
       console.error(err);
-      toast.showToast({
-        message: "Lỗi khi tạo lịch học",
-        variant: "danger",
-      });
+      message.error("Lỗi khi tạo lịch học");
     }
   };
 
   return (
-    <Modal show={show} onHide={onHide} centered size="lg">
-      <Modal.Header closeButton>
-        <Modal.Title>📅 Lịch học của phòng</Modal.Title>
+    <Modal
+      open={show}
+      onCancel={onHide}
+      width={800}
+      centered
+      footer={null}
+      closable={!showCreateForm} // ❌ Ẩn nút close khi đang tạo lịch học
+      className="room-schedule-modal"
+    >
+      <div className="flex justify-between items-center mb-3">
+        <Title level={4} className="!mb-0">
+          📅 Lịch học của phòng
+        </Title>
         {!showCreateForm && (
           <Button
-            variant="primary"
-            className="ms-auto"
+            type="primary"
+            icon={<PlusOutlined />}
             onClick={() => setShowCreateForm(true)}
+            style={{
+              background: "linear-gradient(90deg, #ff7a45, #fa541c)",
+              border: "none",
+              borderRadius: "8px",
+            }}
           >
-            + Tạo lịch học
+            Tạo lịch học
           </Button>
         )}
-      </Modal.Header>
+      </div>
 
-      <Modal.Body>
-        {emailNotice && (
-          <Alert variant="info" className="text-center fw-semibold">
-            📩 Email thông báo đã được gửi đến các thành viên trong phòng.
-          </Alert>
-        )}
+      {emailNotice && (
+        <Alert
+          message="📩 Email thông báo đã được gửi đến các thành viên trong phòng."
+          type="info"
+          showIcon
+          className="mb-3"
+        />
+      )}
 
-        {/* --- FORM TẠO LỊCH HỌC --- */}
-        {showCreateForm ? (
-          <Form onSubmit={handleCreateSchedule}>
-            <Form.Group className="mb-3">
-              <Form.Label>Tên buổi học</Form.Label>
-              <Form.Control
-                type="text"
-                value={form.title}
-                onChange={(e) => setForm({ ...form, title: e.target.value })}
-                required
+      {/* --- FORM TẠO LỊCH HỌC --- */}
+      {showCreateForm ? (
+        <Card variant="outlined" className="mb-4">
+          <Form
+            form={form}
+            layout="vertical"
+            onFinish={handleCreateSchedule}
+            autoComplete="off"
+          >
+            <Form.Item
+              label="Tên buổi học"
+              name="title"
+              rules={[{ required: true, message: "Vui lòng nhập tên buổi học!" }]}
+            >
+              <Input placeholder="Nhập tên buổi học" />
+            </Form.Item>
+
+            <Form.Item label="Mô tả" name="description">
+              <TextArea rows={2} placeholder="Nhập mô tả ngắn" />
+            </Form.Item>
+
+            <Form.Item label="Link học" name="meetingLink"
+              rules={[{ required: true, message: "Vui lòng nhập link buổi học!" }]}
+            >
+              <Input
+                prefix={<LinkOutlined />}
+                placeholder="https://meet.google.com/..."
               />
-            </Form.Group>
+            </Form.Item>
 
-            <Form.Group className="mb-3">
-              <Form.Label>Mô tả</Form.Label>
-              <Form.Control
-                as="textarea"
-                rows={2}
-                value={form.description}
-                onChange={(e) =>
-                  setForm({ ...form, description: e.target.value })
-                }
-              />
-            </Form.Group>
+            <Form.Item
+              label="Thời gian học"
+              required
+              style={{ marginBottom: 16 }}
+            >
+              <Space size="large"> {/* 👈 tạo khoảng cách giữa 2 ô */}
+                <DatePicker
+                  placeholder="Start date"
+                  showTime
+                  format="DD/MM/YYYY HH:mm"
+                  style={{ width: 220 }}
+                />
+                <DatePicker
+                  placeholder="End date"
+                  showTime
+                  format="DD/MM/YYYY HH:mm"
+                  style={{ width: 220 }}
+                />
+              </Space>
+            </Form.Item>
 
-            <Form.Group className="mb-3">
-              <Form.Label>Link học</Form.Label>
-              <Form.Control
-                type="text"
-                value={form.meetingLink}
-                onChange={(e) =>
-                  setForm({ ...form, meetingLink: e.target.value })
-                }
-              />
-            </Form.Group>
 
-            <Form.Group className="mb-3">
-              <Form.Label>Thời gian bắt đầu</Form.Label>
-              <Form.Control
-                type="datetime-local"
-                value={form.startTime}
-                onChange={(e) =>
-                  setForm({ ...form, startTime: e.target.value })
-                }
-                required
-              />
-            </Form.Group>
-
-            <Form.Group className="mb-3">
-              <Form.Label>Thời gian kết thúc</Form.Label>
-              <Form.Control
-                type="datetime-local"
-                value={form.endTime}
-                onChange={(e) => setForm({ ...form, endTime: e.target.value })}
-                required
-              />
-            </Form.Group>
-
-            <div className="d-flex justify-content-end">
-              <Button
-                variant="secondary"
-                className="me-2"
-                onClick={() => setShowCreateForm(false)}
-              >
-                Hủy
-              </Button>
-              <Button variant="success" type="submit">
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: 12, marginTop: 16 }}>
+              <Button onClick={() => setShowCreateForm(false)}>Hủy</Button>
+              <Button type="primary" htmlType="submit">
                 Tạo lịch học
               </Button>
             </div>
+
           </Form>
-        ) : loading ? (
-          <div className="d-flex justify-content-center py-3">
-            <Spinner animation="border" />
-          </div>
-        ) : schedules.length === 0 ? (
-          <p className="text-muted text-center">Chưa có lịch học nào</p>
-        ) : (
-          <>
-            <div className="list-group mb-3">
-              {schedules.map((s) => (
-                <div
-                  key={s.scheduleID}
-                  className={`list-group-item border-start border-4 border-${
-                    statusColors[s.status] || "secondary"
-                  }`}
+        </Card>
+      ) : loading ? (
+        <div className="flex justify-center py-5">
+          <Spin size="large" />
+        </div>
+      ) : schedules.length === 0 ? (
+        <p className="text-center text-gray-500 py-3">
+          Chưa có lịch học nào được tạo.
+        </p>
+      ) : (
+        <>
+          <List
+            itemLayout="vertical"
+            dataSource={schedules}
+            renderItem={(s) => (
+              <List.Item key={s.scheduleID}>
+                <Card
+                  size="small"
+                  className="shadow-sm"
+                  style={{ borderLeft: "4px solid #1677ff" }}
                 >
-                  <div className="d-flex justify-content-between">
-                    <h6 className="mb-1 fw-bold">{s.title}</h6>
-                    <span
-                      className={`badge bg-${
-                        statusColors[s.status] || "secondary"
-                      }`}
+                  <Space direction="vertical" style={{ width: "100%" }}>
+                    <div className="flex items-center">
+                      <Text strong>{s.title}</Text>
+                      <Tag
+                        color={statusColors[s.status] || "default"}
+                        style={{ marginLeft: 12 }}
+                      >
+                        {s.status}
+                      </Tag>
+                    </div>
+
+                    <Text type="secondary">
+                      <ClockCircleOutlined />{" "}
+                      {dayjs(s.startTime).format("HH:mm DD/MM/YYYY")} →{" "}
+                      {dayjs(s.endTime).format("HH:mm DD/MM/YYYY")}
+                    </Text>
+
+                    <a
+                      href={s.meetingLink}
+                      target="_blank"
+                      rel="noreferrer"
+                      style={{ color: "#1677ff" }}
                     >
-                      {s.status}
-                    </span>
-                  </div>
-                  <small className="text-muted">
-                    🕓 {new Date(s.startTime).toLocaleString()} →{" "}
-                    {new Date(s.endTime).toLocaleString()}
-                  </small>
-                  <div>
-                    <a href={s.meetingLink} target="_blank" rel="noreferrer">
-                      🔗 {s.meetingLink}
+                      <LinkOutlined /> {s.meetingLink}
                     </a>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* --- PHÂN TRANG --- */}
-            {totalPages > 1 && (
-              <div className="pagination-controls d-flex justify-content-center align-items-center gap-3">
-                <Button
-                  variant="outline-primary"
-                  className="rounded-pill px-3"
-                  disabled={page === 0}
-                  onClick={() => handlePageChange(page - 1)}
-                >
-                  <i className="bi bi-chevron-left"></i> Prev
-                </Button>
-
-                <div className="d-flex align-items-center gap-2">
-                  <input
-                    type="number"
-                    className="form-control text-center"
-                    style={{ width: "70px" }}
-                    value={pageInput}
-                    onChange={(e) => setPageInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        const p = parseInt(pageInput, 10) - 1;
-                        if (!isNaN(p)) handlePageChange(p);
-                      }
-                    }}
-                  />
-                  <span className="text-muted small">/ {totalPages}</span>
-                </div>
-
-                <Button
-                  variant="outline-primary"
-                  className="rounded-pill px-3"
-                  disabled={page + 1 >= totalPages}
-                  onClick={() => handlePageChange(page + 1)}
-                >
-                  Next <i className="bi bi-chevron-right"></i>
-                </Button>
-              </div>
+                  </Space>
+                </Card>
+              </List.Item>
             )}
-          </>
-        )}
-      </Modal.Body>
+          />
+
+          {totalPages > 1 && (
+            <div className="flex justify-center mt-4">
+              <Pagination
+                current={page}
+                total={totalPages * 10}
+                pageSize={10}
+                onChange={(p) => fetchSchedules(p - 1)}
+                showSizeChanger={false}
+              />
+            </div>
+          )}
+        </>
+      )}
     </Modal>
   );
 };
