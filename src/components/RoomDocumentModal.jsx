@@ -1,10 +1,34 @@
 import React, { useState, useEffect } from "react";
-import { Modal, Button, Table, Spinner } from "react-bootstrap";
+import {
+  Modal,
+  Button,
+  Table,
+  Spin,
+  InputNumber,
+  Space,
+  Tooltip,
+  Typography,
+  message,
+  Popconfirm,
+  Tag,
+  Card,
+} from "antd";
+import {
+  UploadOutlined,
+  EyeOutlined,
+  EditOutlined,
+  DeleteOutlined,
+  LeftOutlined,
+  RightOutlined,
+  FileTextOutlined,
+} from "@ant-design/icons";
 import { getDocumentsByRoom, deleteDocument } from "../services/document";
 import { useToast } from "../context/ToastContext";
-import "../styles/RoomDocumentModal.css";
 import RoomDocumentUploadModal from "./RoomDocumentUploadModal";
 import RoomDocumentEditModal from "./RoomDocumentEditModal";
+import "../styles/RoomDocumentModal.css";
+
+const { Title, Text } = Typography;
 
 const RoomDocumentModal = ({ show, onHide, roomId }) => {
   const toast = useToast();
@@ -16,8 +40,6 @@ const RoomDocumentModal = ({ show, onHide, roomId }) => {
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [editingDoc, setEditingDoc] = useState(null);
 
-
-  // === FETCH DANH SÁCH TÀI LIỆU ===
   const fetchDocs = async (pageNum = 0) => {
     if (!roomId) return;
     setLoading(true);
@@ -45,180 +67,210 @@ const RoomDocumentModal = ({ show, onHide, roomId }) => {
     }
   };
 
-  // === CHUYỂN TRANG ===
   const handlePageChange = (newPage) => {
     if (newPage >= 0 && newPage < totalPages) fetchDocs(newPage);
   };
 
-  // === XÓA TÀI LIỆU (thật bằng API) ===
   const handleDelete = async (docId) => {
-    if (!window.confirm("Bạn có chắc muốn xóa tài liệu này không?")) return;
-
     try {
       const res = await deleteDocument(docId);
-
       if (res.code === 200) {
-        toast.showToast({
-          message: "Xóa tài liệu thành công!",
-          variant: "success",
-        });
-        // Cập nhật danh sách tài liệu ngay mà không cần reload
+        message.success("Xóa tài liệu thành công!");
         setDocs((prev) => prev.filter((d) => d.documentID !== docId));
       } else {
-        toast.showToast({
-          message: res.message || "Không thể xóa tài liệu",
-          variant: "warning",
-        });
+        message.warning(res.message || "Không thể xóa tài liệu");
       }
     } catch (err) {
-      console.error("Error deleting document:", err);
-      toast.showToast({
-        message: "Lỗi khi xóa tài liệu",
-        variant: "danger",
-      });
+      message.error("Lỗi khi xóa tài liệu");
     }
   };
 
+  const handleEdit = (doc) => setEditingDoc(doc);
 
-  const handleEdit = (doc) => {
-    setEditingDoc(doc);
-  };
-
-  // === Lấy dữ liệu khi mở modal ===
   useEffect(() => {
     if (show) fetchDocs(page);
   }, [show]);
 
+  const columns = [
+    {
+      title: "#",
+      dataIndex: "index",
+      key: "index",
+      render: (_, __, i) => (
+        <Text strong className="index-cell">
+          {i + 1 + page * 10}
+        </Text>
+      ),
+      width: 60,
+      align: "center",
+    },
+    {
+      title: "Tên tài liệu",
+      dataIndex: "documentName",
+      key: "documentName",
+      render: (text) => (
+        <Space>
+          <FileTextOutlined style={{ color: "#1677ff" }} />
+          <Text strong>{text}</Text>
+        </Space>
+      ),
+    },
+    {
+      title: "Mô tả",
+      dataIndex: "description",
+      key: "description",
+      render: (text) => (
+        <Text style={{ color: "#666" }}>{text || "—"}</Text>
+      ),
+    },
+    {
+      title: "Người upload",
+      dataIndex: "uploader",
+      key: "uploader",
+      align: "center",
+      render: (uploader) => <Tag color="geekblue">{uploader}</Tag>,
+    },
+    {
+      title: "Ngày upload",
+      dataIndex: "uploadedAt",
+      key: "uploadedAt",
+      align: "center",
+      render: (t) => (
+        <Text type="secondary">{new Date(t).toLocaleString()}</Text>
+      ),
+    },
+    {
+      title: "Thao tác",
+      key: "action",
+      align: "center",
+      render: (_, doc) => (
+        <Space>
+          <Tooltip title="Xem">
+            <Button
+              type="default"
+              shape="circle"
+              icon={<EyeOutlined />}
+              onClick={() => window.open(doc.documentURL, "_blank")}
+            />
+          </Tooltip>
+          <Tooltip title="Chỉnh sửa">
+            <Button
+              type="primary"
+              shape="circle"
+              ghost
+              icon={<EditOutlined />}
+              onClick={() => handleEdit(doc)}
+            />
+          </Tooltip>
+          <Tooltip title="Xóa">
+            <Popconfirm
+              title="Bạn có chắc muốn xóa tài liệu này?"
+              onConfirm={() => handleDelete(doc.documentID)}
+              okText="Xóa"
+              cancelText="Hủy"
+            >
+              <Button danger shape="circle" icon={<DeleteOutlined />} />
+            </Popconfirm>
+          </Tooltip>
+        </Space>
+      ),
+    },
+  ];
+
   return (
     <>
-      {/* === MODAL DANH SÁCH TÀI LIỆU === */}
-      <Modal show={show} onHide={onHide} size="lg" centered>
-        <Modal.Header closeButton>
-          <Modal.Title>Danh sách tài liệu</Modal.Title>
-          <div className="upload-btn-container">
+      <Modal
+        open={show}
+        onCancel={onHide}
+        footer={null}
+        width={900}
+        centered
+        className="modern-modal"
+        title={
+          <div className="modal-header-modern">
+            <Title level={4} style={{ margin: 0 }}>
+              📚 Danh sách tài liệu
+            </Title>
             <Button
-              size="sm"
-              variant="success"
-              onClick={() => setShowUploadModal(true)} // ✅ mở modal upload
+              type="primary"
+              icon={<UploadOutlined />}
+              onClick={() => setShowUploadModal(true)}
+              className="upload-btn-modern"
             >
-              <i className="bi bi-upload"></i> Tải tài liệu lên
+              Tải tài liệu lên
             </Button>
           </div>
-        </Modal.Header>
-
-        <Modal.Body>
+        }
+      >
+        <Card className="modern-card">
           {loading ? (
-            <div className="text-center py-3">
-              <Spinner animation="border" size="sm" /> Đang tải...
+            <div className="center-content">
+              <Spin size="large" />
             </div>
           ) : docs.length === 0 ? (
-            <div className="text-center text-muted small">
+            <div className="center-content empty-text">
               Không có tài liệu nào trong phòng này.
             </div>
           ) : (
-            <Table bordered hover responsive size="sm" className="text-center align-middle">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Tên tài liệu</th>
-                  <th>Mô tả</th>
-                  <th>Người upload</th>
-                  <th>Ngày upload</th>
-                  <th>Thao tác</th>
-                </tr>
-              </thead>
-              <tbody>
-                {docs.map((doc, i) => (
-                  <tr key={doc.documentID}>
-                    <td>{i + 1 + page * 10}</td>
-                    <td className="text-start">{doc.documentName}</td>
-                    <td className="text-start">{doc.description}</td>
-                    <td>{doc.uploader}</td>
-                    <td>{new Date(doc.uploadedAt).toLocaleString()}</td>
-                    <td>
-                      <div className="d-flex justify-content-center gap-2">
-                        <Button
-                          size="sm"
-                          variant="outline-primary"
-                          onClick={() => window.open(doc.documentURL, "_blank")}
-                        >
-                          <i className="bi bi-eye"></i>
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline-warning"
-                          onClick={() => handleEdit(doc)}
-                        >
-                          <i className="bi bi-pencil"></i>
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline-danger"
-                          onClick={() => handleDelete(doc.documentID)}
-                        >
-                          <i className="bi bi-trash"></i>
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
+            <Table
+              dataSource={docs}
+              columns={columns}
+              pagination={false}
+              rowKey="documentID"
+              bordered={false}
+              size="middle"
+              className="modern-table"
+            />
           )}
+        </Card>
 
-          {/* === PHÂN TRANG === */}
-          {!loading && totalPages > 1 && (
-            <div className="pagination-controls">
-              <Button
-                variant="outline-primary"
-                className="rounded-pill px-3"
-                disabled={page === 0}
-                onClick={() => handlePageChange(page - 1)}
-              >
-                <i className="bi bi-chevron-left"></i> Prev
-              </Button>
+        {/* === PHÂN TRANG === */}
+        {!loading && totalPages > 1 && (
+          <div className="pagination-modern">
+            <Button
+              icon={<LeftOutlined />}
+              disabled={page === 0}
+              onClick={() => handlePageChange(page - 1)}
+            >
+              Trước
+            </Button>
 
-              <div className="d-flex align-items-center gap-2">
-                <input
-                  type="number"
-                  className="form-control text-center"
-                  style={{ width: "70px" }}
-                  value={pageInput}
-                  onChange={(e) => setPageInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      const p = parseInt(pageInput, 10) - 1;
-                      if (!isNaN(p)) handlePageChange(p);
-                    }
-                  }}
-                />
-                <span className="text-muted small">/ {totalPages}</span>
-              </div>
+            <Space>
+              <InputNumber
+                min={1}
+                max={totalPages}
+                value={pageInput}
+                onChange={(val) => setPageInput(val)}
+                onPressEnter={() => {
+                  const p = parseInt(pageInput, 10) - 1;
+                  if (!isNaN(p)) handlePageChange(p);
+                }}
+                style={{ width: 80 }}
+              />
+              <Text type="secondary">/ {totalPages}</Text>
+            </Space>
 
-              <Button
-                variant="outline-primary"
-                className="rounded-pill px-3"
-                disabled={page + 1 >= totalPages}
-                onClick={() => handlePageChange(page + 1)}
-              >
-                Next <i className="bi bi-chevron-right"></i>
-              </Button>
-            </div>
-          )}
-        </Modal.Body>
+            <Button
+              icon={<RightOutlined />}
+              disabled={page + 1 >= totalPages}
+              onClick={() => handlePageChange(page + 1)}
+            >
+              Sau
+            </Button>
+          </div>
+        )}
       </Modal>
 
-      {/* === MODAL UPLOAD TÀI LIỆU === */}
+      {/* === MODALS PHỤ === */}
       <RoomDocumentUploadModal
         show={showUploadModal}
         onHide={() => setShowUploadModal(false)}
         roomId={roomId}
         onUploadSuccess={() => {
           setShowUploadModal(false);
-          fetchDocs(page); // reload lại danh sách
+          fetchDocs(page);
         }}
       />
-      {/* === MODAL CHỈNH SỬA TÀI LIỆU === */}
       <RoomDocumentEditModal
         show={!!editingDoc}
         onHide={() => setEditingDoc(null)}

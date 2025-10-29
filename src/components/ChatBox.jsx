@@ -1,10 +1,14 @@
+// src/components/ChatBox.jsx
 import React, { useEffect, useState, useRef } from 'react';
 import { connectToChat, sendMessage, disconnectChat } from '../services/chatSocket';
 import { getMessagesByRoom } from '../services/messages';
-import { Button } from 'react-bootstrap';
-import '../styles/chatbox.css';
+import { Input, Button, Space, Spin, Tooltip, Tag } from 'antd';
+import { SendOutlined, SmileOutlined } from '@ant-design/icons';
+import EmojiPicker from 'emoji-picker-react';
 import { useAuth } from '../context/AuthContext';
-import EmojiPicker from 'emoji-picker-react'; 
+import '../styles/chatbox.css';
+
+const { TextArea } = Input;
 
 const ChatBox = ({ room }) => {
   const [messages, setMessages] = useState([]);
@@ -18,29 +22,23 @@ const ChatBox = ({ room }) => {
   const accountID = JSON.parse(localStorage.getItem('accountID'));
   const { user } = useAuth() || {};
 
-  // SỬA LỖI: Thống nhất cách lấy token
   const token = user?.token || localStorage.getItem('accessToken') || localStorage.getItem('token');
 
-  // Auto scroll xuống cuối khi có tin nhắn mới (chỉ khi không đang load more)
   useEffect(() => {
     if (!isLoading) {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
   }, [messages, isLoading]);
 
-  // Load more messages khi scroll lên đầu
   const loadMoreMessages = async () => {
     if (isLoading || !hasMoreMessages || !room) return;
-    
     setIsLoading(true);
     try {
       const nextPage = currentPage + 1;
       const res = await getMessagesByRoom(room.roomID, nextPage, 10);
-      
       if (res.code === 200) {
         const newMessages = res.result.messages;
         if (newMessages.length > 0) {
-          // Thêm tin nhắn cũ vào đầu danh sách
           setMessages(prev => [...newMessages.reverse(), ...prev]);
           setCurrentPage(nextPage);
           setHasMoreMessages(!res.result.isLastPage);
@@ -49,146 +47,166 @@ const ChatBox = ({ room }) => {
         }
       }
     } catch (err) {
-      console.error('❌ Error loading more messages:', err);
+      console.error('Error loading more messages:', err);
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Handle scroll để load more
   const handleScroll = (e) => {
     const { scrollTop } = e.target;
     if (scrollTop === 0 && hasMoreMessages && !isLoading) {
       loadMoreMessages();
     }
   };
-  
-  // 👇 Khi chọn emoji
+
   const onEmojiClick = (emojiData) => {
-    setInput((prev) => prev + emojiData.emoji);
+    setInput(prev => prev + emojiData.emoji);
+    setShowEmojiPicker(false);
   };
 
-  // Khi user click vào room
   useEffect(() => {
     if (!room) return;
 
-    // Reset state khi chuyển room
     setMessages([]);
     setCurrentPage(0);
     setHasMoreMessages(true);
 
-    // Lấy tin nhắn đầu tiên (10 tin nhắn mới nhất)
     const fetchInitialMessages = async () => {
       try {
         const res = await getMessagesByRoom(room.roomID, 0, 10);
         if (res.code === 200) {
-          setMessages(res.result.messages.reverse()); // Reverse để hiển thị từ cũ đến mới
+          setMessages(res.result.messages.reverse());
           setHasMoreMessages(!res.result.isLastPage);
         }
       } catch (err) {
-        console.error('❌ Error fetching initial messages:', err);
+        console.error('Error fetching initial messages:', err);
       }
     };
 
     fetchInitialMessages();
 
-    // ✅ Kết nối WebSocket với error handling tốt hơn
     if (token) {
       connectToChat(room.roomID, (newMessage) => {
-        setMessages((prev) => [...prev, newMessage]);
+        setMessages(prev => [...prev, newMessage]);
       }, token);
-    } else {
-      console.error('❌ No token available for WebSocket connection');
     }
 
-    // Rời room thì ngắt kết nối
     return () => {
       disconnectChat();
       setMessages([]);
       setCurrentPage(0);
       setHasMoreMessages(true);
     };
-  }, [room, token]); // thêm token vào dependency
+  }, [room, token]);
 
-  // Gửi tin nhắn với validation
   const handleSend = () => {
-    if (input.trim() === '') return;
-    if (!token) {
-      console.error('❌ No token available for sending message');
-      return;
-    }
+    if (input.trim() === '' || !token) return;
     sendMessage(room.roomID, input, token);
     setInput('');
   };
 
   return (
-    <div className="chat-box d-flex flex-column h-100 p-3">
-      <div 
-        className="chat-messages flex-grow-1 overflow-auto mb-3"
+    <div className="chat-box">
+      <div
+        className="chat-messages"
         ref={messagesContainerRef}
         onScroll={handleScroll}
       >
-        {/* Loading indicator khi đang load more */}
         {isLoading && (
-          <div className="text-center py-2">
-            <div className="spinner-border spinner-border-sm" role="status">
-              <span className="visually-hidden">Loading...</span>
-            </div>
-            <span className="ms-2">Đang tải tin nhắn cũ...</span>
+          <div className="load-more-messages">
+            <Spin size="small" /> Đang tải tin nhắn cũ...
           </div>
         )}
-        
-        {/* Hiển thị tin nhắn */}
+
         {messages.map((m, i) => {
           const isMine = m.accountID === accountID;
+          const showSender = i === 0 || messages[i - 1]?.accountID !== m.accountID;
 
           return (
             <div
               key={m.messageID || i}
-              className={`chat-message d-flex mb-2 ${isMine ? 'justify-content-end' : 'justify-content-start'}`}
+              className={`message-wrapper ${isMine ? 'mine' : 'other'}`}
             >
-              <div
-                className={`chat-bubble ${isMine ? 'mine' : 'other'}`}
-              >
-                <div className="chat-sender fw-semibold mb-1">
-                  {isMine ? 'Bạn' : m.sender}
+              <div className="message-content">
+                {showSender && (
+                  <div className="sender-tag">
+                    <Tag
+                      color={isMine ? '#1677ff' : '#52c41a'}
+                      style={{
+                        fontWeight: 600,
+                        fontSize: 14,
+                        padding: '2px 8px',
+                        borderRadius: 12,
+                      }}
+                    >
+                      {isMine ? 'Bạn' : m.sender}
+                    </Tag>
+                  </div>
+                )}
+
+                <div className={`message-bubble ${isMine ? 'mine' : 'other'}`}>
+                  <div className="message-text">{m.content}</div>
                 </div>
-                <div className="chat-content">{m.content}</div>
               </div>
             </div>
           );
         })}
-        
-        {/* Scroll anchor */}
         <div ref={messagesEndRef} />
       </div>
 
-
-      {/* Ô nhập tin nhắn */}
-      <div className="chat-input d-flex align-items-center position-relative">
-        <Button
-          variant="light"
-          className="me-2 rounded-circle emoji-btn"
-          onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-        >
-          😊
-        </Button>
-
-        <input
-          type="text"
-          className="form-control rounded-pill"
-          placeholder="Nhập tin nhắn..."
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-        />
-
-        <Button variant="success" className="ms-2 rounded-pill px-4" onClick={handleSend}>
-          <i className="bi bi-send-fill"></i>
-        </Button>
+      {/* Ô nhập - TO, ĐẸP */}
+      <div className="chat-input-area">
+        <Space.Compact style={{ width: '100%' }}>
+          <TextArea
+            autoSize={{ minRows: 1, maxRows: 5 }}
+            placeholder="Nhập tin nhắn..."
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), handleSend())}
+            style={{
+              borderRadius: 32,
+              fontSize: 18,
+              padding: '16px 20px',
+              minHeight: 56,
+            }}
+          />
+          <Tooltip title="Emoji">
+            <Button
+              type="text"
+              size="large"
+              icon={<SmileOutlined style={{ fontSize: 24 }} />}
+              onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+              style={{
+                borderRadius: 32,
+                width: 56,
+                height: 56,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            />
+          </Tooltip>
+          <Button
+            type="primary"
+            size="large"
+            icon={<SendOutlined style={{ fontSize: 22 }} />}
+            onClick={handleSend}
+            disabled={!input.trim()}
+            style={{
+              borderRadius: 32,
+              width: 56,
+              height: 56,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontWeight: 600,
+            }}
+          />
+        </Space.Compact>
 
         {showEmojiPicker && (
-          <div className="emoji-picker position-absolute bottom-100 start-0 mb-2">
+          <div className="emoji-picker-wrapper">
             <EmojiPicker onEmojiClick={onEmojiClick} />
           </div>
         )}

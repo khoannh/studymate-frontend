@@ -1,50 +1,65 @@
-.studystream-layout {
+/* src/styles/home.css */
+
+.studymate-layout {
   min-height: 100vh;
-  background: linear-gradient(180deg, #f8faff 0%, #ffffff 100%);
+  /* Chỉnh lại nền một chút cho hài hòa hơn */
+  background: linear-gradient(180deg, #f7faff 0%, #ffffff 100%);
 }
 
-/* Page title */
-.page-header .page-title {
-  font-size: 2.2rem;
-  color: #0d6efd;
-  letter-spacing: -0.5px;
+/* =========================================
+  PHẦN TIÊU ĐỀ TRANG NỔI BẬT (CODE MỚI)
+========================================= */
+/* =========================================
+  PHẦN TIÊU ĐỀ TRANG NỔI BẬT (CODE CẬP NHẬT)
+========================================= */
+.home-title-section {
+  text-align: center;
+  margin-bottom: 56px; /* Tăng khoảng cách với card bên dưới */
+  padding: 24px 0;
 }
 
-/* Welcome Card */
+.home-title-text {
+  font-size: 4.8rem !important; /* Cỡ chữ siêu lớn */
+  font-weight: 800 !important; /* Font siêu đậm */
+  line-height: 1.1 !important;
+  margin-bottom: 16px !important;
+  letter-spacing: -2px; /* Kéo chữ lại gần nhau cho hiện đại */
+
+  /* Dùng màu xanh chủ đạo của website */
+  color: #0020d1 !important;
+
+  /* Thêm bóng đổ nhẹ để tăng độ sâu với màu xanh */
+  text-shadow: 2px 2px 12px rgba(22, 119, 255, 0.15);
+}
+
+.home-slogan-text {
+  font-size: 1.3rem !important; /* Cỡ chữ lớn hơn cho khẩu hiệu */
+  color: #595959 !important;
+  font-weight: 400;
+  letter-spacing: 0.5px; /* Giãn cách chữ một chút cho dễ đọc và thanh lịch */
+}
+
+
+/* =========================================
+  CÁC STYLE CŨ CỦA BẠN (GIỮ NGUYÊN)
+========================================= */
 .welcome-card {
   background: #fff;
   transition: all 0.3s ease;
   border: 1px solid rgba(13, 110, 253, 0.1);
 }
-
 .welcome-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 18px rgba(13, 110, 253, 0.15);
-}
-
-/* Blue gradient banner */
-.welcome-banner {
-  height: 6px;
-  background: linear-gradient(90deg, #0d6efd, #4dabf7);
-}
-
-.welcome-title {
-  font-size: 1.8rem;
-}
-
-.welcome-description {
-  color: #495057;
-  line-height: 1.6;
+  transform: translateY(-5px);
+  box-shadow: 0 8px 24px rgba(13, 110, 253, 0.12);
 }
 
 .welcome-img {
   animation: float 3s ease-in-out infinite;
 }
 
-/* Floating animation */
 @keyframes float {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-8px); }
+  50% { transform: translateY(-10px); }
 }
 
 /* ===== Custom Button Colors ===== */
@@ -55,21 +70,37 @@
   font-weight: 500;
   transition: all 0.3s ease;
 }
-
 .btn-custom-orange:hover,
 .btn-custom-orange:focus {
   background-color: #e6540f !important;
   border-color: #e6540f !important;
-  box-shadow: 0 0 10px rgba(255, 95, 19, 0.4);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 95, 19, 0.3);
 }
 
-/* Optional: make outline-secondary (Explore Rooms) use your blue tone */
 .btn-outline-secondary {
-  color: #0020d1 !important;
-  border-color: #0020d1 !important;
+  color: #0d6efd !important;
+  border-color: #0d6efd !important;
+}
+.btn-outline-secondary:hover {
+  background-color: #0d6efd !important;
+  color: #fff !important;
+  transform: translateY(-2px);
 }
 
-.btn-outline-secondary:hover {
-  background-color: #0020d1 !important;
-  color: #fff !important;
+/* =========================================
+  RESPONSIVE CHO TIÊU ĐỀ
+========================================= */
+@media (max-width: 767px) {
+  .home-title-text {
+    font-size: 3.2rem !important;
+    letter-spacing: -1px;
+  }
+  .home-slogan-text {
+    font-size: 1.1rem !important;
+  }
+  /* Căn lề lại cho nội dung trên mobile */
+  .ant-layout-content {
+    padding: 24px !important;
+  }
 }

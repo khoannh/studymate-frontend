@@ -137,13 +137,7 @@ const RoomLayout = () => {
                   </div>
                 </div>
 
-                <Button
-                  variant="custom-orange"
-                  className="w-100 rounded-pill mt-3 fw-semibold"
-                  onClick={handleLeaveRoom}
-                >
-                  Rời phòng
-                </Button>
+               
               </div>
 
 
@@ -197,6 +191,14 @@ const RoomLayout = () => {
                     <span>Thành viên</span>
                   </div>
                 </div>
+
+                 <Button
+                  variant="custom-orange"
+                  className="w-100 rounded-pill mt-3 fw-semibold"
+                  onClick={handleLeaveRoom}
+                >
+                  Rời phòng
+                </Button>
               </div>
 
               {/* Modal tài liệu */}

@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Modal, Button, Form } from 'react-bootstrap';
+import { Modal, Button, Form, Input, Switch, Typography, InputNumber } from 'antd';
 import { createRoom } from '../services/rooms';
 import { useToast } from '../context/ToastContext';
 
+const { Text } = Typography;
 
-const CreateRoomModal = ({ show, handleClose, onRoomCreated }) => {
+const CreateRoomModal = ({ open, onCancel, onRoomCreated }) => {
   const initialFormData = {
     roomName: '',
     roomDescription: '',
@@ -12,8 +13,8 @@ const CreateRoomModal = ({ show, handleClose, onRoomCreated }) => {
     public: true,
     maxNumberOfMembers: 10,
   };
-  const [formData, setFormData] = useState(initialFormData);
 
+  const [formData, setFormData] = useState(initialFormData);
   const [loading, setLoading] = useState(false);
   const toast = useToast();
 
@@ -21,16 +22,14 @@ const CreateRoomModal = ({ show, handleClose, onRoomCreated }) => {
     setFormData(initialFormData);
   };
 
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
+  const handleChange = (name, value) => {
     setFormData({
       ...formData,
-      [name]: type === 'checkbox' ? checked : value,
+      [name]: value,
     });
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async () => {
     setLoading(true);
 
     const payload = {
@@ -45,9 +44,9 @@ const CreateRoomModal = ({ show, handleClose, onRoomCreated }) => {
     setLoading(false);
 
     if (res?.code === 200 || res?.code === 201) {
-      toast.showToast({ message: 'Tạo room thành công!', variant: 'success' });
+      toast.showToast({ message: 'Tạo phòng thành công!', variant: 'success' });
       resetForm();
-      handleClose();
+      onCancel(); // đóng modal
       if (onRoomCreated) onRoomCreated(res.result || res.data);
     } else {
       toast.showToast({ message: res?.message || 'Tạo room thất bại!', variant: 'danger' });
@@ -56,107 +55,72 @@ const CreateRoomModal = ({ show, handleClose, onRoomCreated }) => {
 
   return (
     <Modal
-      show={show}
-      onHide={() => { resetForm(); handleClose(); }}
+      title="🎓 Tạo phòng mới"
+      open={open}
+      onCancel={() => {
+        resetForm();
+        onCancel();
+      }}
+      footer={null}
       centered
-      contentClassName="border-0 shadow-lg rounded-4"
+      style={{ borderRadius: '1rem', overflow: 'hidden' }}
     >
-      <Modal.Header
-        closeButton
-        className="border-0 pb-0"
-        style={{
-          background: 'linear-gradient(135deg, #6a11cb, #2575fc)',
-          color: 'white',
-          borderTopLeftRadius: '1rem',
-          borderTopRightRadius: '1rem',
-        }}
-      >
-        <Modal.Title className="fw-semibold">🎓 Tạo phòng mới</Modal.Title>
-      </Modal.Header>
+      <Form layout="vertical" onFinish={handleSubmit}>
+        <Form.Item label={<Text strong>Tên phòng</Text>} required>
+          <Input
+            placeholder="Nhập tên phòng..."
+            value={formData.roomName}
+            onChange={(e) => handleChange('roomName', e.target.value)}
+          />
+        </Form.Item>
 
-      <Modal.Body className="p-4 bg-light">
-        <Form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
-          <Form.Group>
-            <Form.Label className="fw-medium text-secondary">Tên phòng</Form.Label>
-            <Form.Control
-              type="text"
-              name="roomName"
-              value={formData.roomName}
-              onChange={handleChange}
-              required
-              placeholder="Nhập tên phòng..."
-              className="rounded-3 shadow-sm border-0"
-            />
-          </Form.Group>
+        <Form.Item label={<Text strong>Mô tả</Text>}>
+          <Input.TextArea
+            rows={2}
+            placeholder="Mô tả ngắn về phòng"
+            value={formData.roomDescription}
+            onChange={(e) => handleChange('roomDescription', e.target.value)}
+          />
+        </Form.Item>
 
-          <Form.Group>
-            <Form.Label className="fw-medium text-secondary">Mô tả</Form.Label>
-            <Form.Control
-              as="textarea"
-              rows={2}
-              name="roomDescription"
-              value={formData.roomDescription}
-              onChange={handleChange}
-              placeholder="Mô tả ngắn về phòng"
-              className="rounded-3 shadow-sm border-0"
-            />
-          </Form.Group>
+        <Form.Item label={<Text strong>Chủ đề (Topic)</Text>} required>
+          <Input
+            placeholder="Ví dụ: English, Math..."
+            value={formData.topic}
+            onChange={(e) => handleChange('topic', e.target.value)}
+          />
+        </Form.Item>
 
-          <Form.Group>
-            <Form.Label className="fw-medium text-secondary">Chủ đề (Topic)</Form.Label>
-            <Form.Control
-              type="text"
-              name="topic"
-              value={formData.topic}
-              onChange={handleChange}
-              placeholder="Ví dụ: English, Math..."
-              required
-              className="rounded-3 shadow-sm border-0"
-            />
-          </Form.Group>
+        <Form.Item label={<Text strong>Số lượng thành viên tối đa</Text>}>
+          <InputNumber
+            min={2}
+            max={200}
+            style={{ width: '100%' }}
+            value={formData.maxNumberOfMembers}
+            onChange={(value) => handleChange('maxNumberOfMembers', value)}
+          />
+        </Form.Item>
 
-          <Form.Group>
-            <Form.Label className="fw-medium text-secondary">Số lượng thành viên tối đa</Form.Label>
-            <Form.Control
-              type="number"
-              name="maxNumberOfMembers"
-              value={formData.maxNumberOfMembers}
-              onChange={handleChange}
-              min="2"
-              max="200"
-              className="rounded-3 shadow-sm border-0"
-            />
-          </Form.Group>
+        <Form.Item label={<Text strong>{formData.public ? 'Phòng công khai' : 'Phòng riêng tư'}</Text>}>
+          <Switch
+            checked={formData.public}
+            onChange={(checked) => handleChange('public', checked)}
+          />
+        </Form.Item>
 
-          <Form.Group className="d-flex align-items-center justify-content-between mt-3">
-            <Form.Label className="fw-medium mb-0 text-secondary">
-              {formData.public ? 'Phòng công khai' : 'Phòng riêng tư'}
-            </Form.Label>
-            <Form.Check
-              type="switch"
-              id="public"
-              name="public"
-              checked={formData.public}
-              onChange={handleChange}
-              className="fs-5"
-            />
-          </Form.Group>
-
-          <Button
-            variant="primary"
-            type="submit"
-            className="w-100 rounded-3 fw-semibold mt-3"
-            disabled={loading}
-            style={{
-              background: 'linear-gradient(135deg, #6a11cb, #2575fc)',
-              border: 'none',
-              transition: '0.3s',
-            }}
-          >
-            {loading ? 'Đang tạo...' : '🚀 Tạo phòng'}
-          </Button>
-        </Form>
-      </Modal.Body>
+        <Button
+          type="primary"
+          htmlType="submit"
+          loading={loading}
+          block
+          style={{
+            background: 'linear-gradient(135deg, #6a11cb, #2575fc)',
+            border: 'none',
+          }}
+        >
+          {loading ? 'Đang tạo...' : '🚀 Tạo phòng'}
+        </Button>
+      </Form>
     </Modal>
   );
 };
