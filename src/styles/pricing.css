@@ -1,21 +1,94 @@
-.pricing-page {
-    background: #f8fbff;
+/* ===== Hero ===== */
+.pricing-hero {
+    background: linear-gradient(135deg, #4b6cb7, #8e44ad);
+    color: white;
+    padding: 100px 0 80px;
+    text-align: center;
 }
 
+/* ===== Background liền khối ===== */
+.pricing-wrapper {
+    background: linear-gradient(135deg, #4b6cb7, #8e44ad);
+    padding: 80px 0;
+    min-height: 100vh;
+    margin-top: -40px; /* nối liền hero */
+}
+
+/* ===== Tiêu đề hiệu ứng sáng ===== */
+.text-gradient {
+    background: linear-gradient(90deg, #ffffff, #e8e3ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* ===== Card gói Token ===== */
 .package-card {
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    border-radius: 1rem;
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 28px 22px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .package-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1);
+    transform: translateY(-10px);
+    box-shadow: 0 22px 45px rgba(0,0,0,0.22);
 }
 
-.package-card .card-title {
-    font-size: 1.25rem;
+/* ===== Icon ===== */
+.package-icon {
+    font-size: 58px;
+    color: #ffffff;
+    background: linear-gradient(135deg, #5e7be5, #a16ad9);
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: -65px;
+    margin-bottom: 10px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
 }
 
-.package-card .card-text {
-    font-size: 0.9rem;
+/* ===== Button ===== */
+.buy-btn {
+    background: linear-gradient(135deg, #4b6cb7, #8e44ad);
+    border: none;
+    padding: 12px;
+    font-weight: 600;
+    font-size: 16px;
+    color: white;
+}
+
+.buy-btn:hover {
+    opacity: 0.9;
+}
+/* --- Giảm chiều cao hero để khỏi phải kéo xuống --- */
+.pricing-hero {
+    padding: 60px 0 40px !important;
+}
+
+/* --- Kéo phần các gói lên sát hero hơn --- */
+.pricing-wrapper {
+    margin-top: -90px !important;
+    padding-top: 40px !important; /* giảm padding để khối lên thêm */
+}
+
+/* --- Icon đỡ chồm lên card quá nhiều --- */
+.package-icon {
+    margin-top: -55px !important; /* thay vì -65 cũ */
+    width: 82px !important;
+    height: 82px !important;
+    font-size: 48px !important;
+}
+
+/* --- Card đẩy nội dung lên cao hơn cho cân thị giác --- */
+.package-card {
+    padding-top: 45px !important;
+}
+
+/* --- Nếu muốn card nổi rõ hơn trên nền --- */
+.package-card {
+    box-shadow: 0 14px 35px rgba(0,0,0,0.23) !important;
 }

@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { Container, Row, Col, Card, Spinner, Alert } from "react-bootstrap";
-import { getAllPackages } from "../services/package"; // service gọi backend
+import { Container, Row, Col, Card, Spinner, Alert, Button } from "react-bootstrap";
+import { FaGem, FaRocket, FaCoins } from "react-icons/fa";
+import { getAllPackages } from "../services/package";
+import Header from "../components/Header";
 import "../styles/pricing.css";
-import Header from "../components/Header"; // 🟢 thêm header vào
 
 const PricingPage = () => {
     const [packages, setPackages] = useState([]);
@@ -31,48 +32,45 @@ const PricingPage = () => {
 
     return (
         <>
-            <Header /> {/* 🟢 thêm header ở đây */}
-            <Container className="py-5 pricing-page">
-                <h2 className="text-center mb-4 fw-bold text-primary">Các gói Token</h2>
+            <Header />
 
-                {loading ? (
-                    <div className="text-center my-5">
-                        <Spinner animation="border" variant="primary" />
-                    </div>
-                ) : error ? (
-                    <Alert variant="danger" className="text-center">
-                        {error}
-                    </Alert>
-                ) : (
-                    <Row className="g-4">
-                        {packages.map((pkg) => (
-                            <Col key={pkg.id} xs={12} md={6} lg={4}>
-                                <Card className="h-100 shadow-sm package-card border-0">
-                                    <Card.Body className="d-flex flex-column justify-content-between">
-                                        <div>
-                                            <Card.Title className="text-center text-primary fw-bold">
-                                                {pkg.name}
-                                            </Card.Title>
-                                            <Card.Text className="text-center text-muted small">
-                                                {pkg.description || "Không có mô tả"}
-                                            </Card.Text>
+            <div className="pricing-hero text-center">
+                <h1 className="fw-bold text-white">Nâng Tầm Học Tập Của Bạn 🚀</h1>
+                <p className="text-white-50">Chọn gói token phù hợp để unlock nhiều tính năng hơn!</p>
+            </div>
+
+            <div className="pricing-wrapper">
+                <Container className="py-5 pricing-page">
+                    <h2 className="text-center mb-4 fw-bold text-gradient">Các gói Token</h2>
+
+                    {loading ? (
+                        <div className="text-center my-5">
+                            <Spinner animation="border" variant="light" />
+                        </div>
+                    ) : error ? (
+                        <Alert variant="danger" className="text-center">{error}</Alert>
+                    ) : (
+                        <Row className="g-4 justify-content-center">
+                            {packages.map((pkg, index) => (
+                                <Col key={pkg.id} xs={12} md={6} lg={4}>
+                                    <Card className="package-card text-center border-0">
+                                        <div className="package-icon mx-auto">
+                                            {index % 3 === 0 ? <FaGem /> : index % 3 === 1 ? <FaRocket /> : <FaCoins />}
                                         </div>
 
-                                        <div className="text-center mt-3">
-                                            <h3 className="text-success fw-bold mb-2">
-                                                {pkg.price?.toLocaleString("vi-VN")} VND
-                                            </h3>
-                                            <p className="text-muted mb-0">
-                                                🎟️ {pkg.coinAmount} token
-                                            </p>
-                                        </div>
-                                    </Card.Body>
-                                </Card>
-                            </Col>
-                        ))}
-                    </Row>
-                )}
-            </Container>
+                                        <Card.Title className="fw-bold mt-3 text-primary">{pkg.name}</Card.Title>
+                                        <Card.Text className="small text-muted">{pkg.description || "Không có mô tả"}</Card.Text>
+
+                                        <h3 className="fw-bold text-success mt-3">{pkg.price?.toLocaleString("vi-VN")} VND</h3>
+
+                                        <Button className="mt-3 w-100 rounded-pill buy-btn">Mua ngay</Button>
+                                    </Card>
+                                </Col>
+                            ))}
+                        </Row>
+                    )}
+                </Container>
+            </div>
         </>
     );
 };

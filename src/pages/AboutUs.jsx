@@ -1,111 +1,84 @@
-// src/pages/AboutUs.jsx
 import React from 'react';
 import { Container, Row, Col, Image, Button } from 'react-bootstrap';
+import { motion } from 'framer-motion';
+import { FaUsers, FaRocket, FaStar, FaCheckCircle } from 'react-icons/fa';
 import '../styles/aboutus.css';
 import logoImage from '../assets/logo.png';
 
 const AboutUs = () => {
     return (
-        <div className="aboutus-page">
-            <Container className="py-5">
+        <div className="aboutus-page gradient-bg py-5">
+            <Container>
                 {/* LOGO */}
-                <div className="text-center mb-4">
-                    <Image
-                        src={logoImage}
-                        alt="StudyMate Logo"
-                        className="aboutus-logo"
-                        fluid
-                    />
-                </div>
+                <motion.div
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.6 }}
+                    className="text-center mb-4"
+                >
+                    <Image src={logoImage} alt="StudyMate Logo" className="aboutus-logo" fluid />
+                </motion.div>
 
                 {/* TITLE */}
-                <h1 className="text-center aboutus-title mb-4">
+                <motion.h1
+                    initial={{ opacity: 0, y: -20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6 }}
+                    className="text-center aboutus-title mb-4"
+                >
                     Về <span className="highlight">StudyMate</span>
-                </h1>
+                </motion.h1>
 
                 {/* CONTENT */}
                 <Row className="justify-content-center">
                     <Col md={10} lg={8}>
-                        <div className="aboutus-card p-4">
-                            <p>
-                                Bạn có từng muốn học nhóm nhưng không biết tìm ai?
-                                <br />
-                                Hay từng thấy học một mình quá chán, dễ nản?
+                        <motion.div
+                            initial={{ opacity: 0, y: 30 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.7 }}
+                            className="aboutus-card p-4 shadow-lg"
+                        >
+                            <p className="intro-text text-center">
+                                Học không phải là hành trình đơn độc.
+                                <br /> Cùng đồng đội, mọi thử thách trở nên nhẹ nhàng hơn 💙
                             </p>
 
-                            <p>
-                                🤝 <strong>StudyMate</strong> – Nền tảng học nhóm, luyện thi, làm
-                                đồ án dành riêng cho học sinh, sinh viên.
-                            </p>
-
-                            <h5 className="section-title">🎯 Sứ mệnh của StudyMate</h5>
+                            <h5 className="section-title"><FaRocket /> Sứ mệnh của StudyMate</h5>
                             <ul>
-                                <li>Xây dựng cộng đồng sinh viên cùng nhau tiến bộ.</li>
-                                <li>
-                                    Giúp bạn tìm đồng đội cùng môn, cùng mục tiêu: qua môn, luyện
-                                    A+, thi giữa kỳ, làm project,...
-                                </li>
-                                <li>
-                                    StudyMate tin rằng: Học không chỉ là đạt điểm số mà là hành
-                                    trình kết nối, phát triển và trở thành phiên bản trưởng thành
-                                    nhất của chính mình.
-                                </li>
+                                <li>Xây dựng cộng đồng học tập tử tế và tiến bộ.</li>
+                                <li>Kết nối sinh viên có cùng mục tiêu học tập và phát triển.</li>
+                                <li>Biến việc học thành một hành trình có động lực và niềm vui.</li>
                             </ul>
 
-                            <h5 className="section-title">🚀 Vì sao StudyMate khác biệt?</h5>
+                            <h5 className="section-title"><FaStar /> Vì sao StudyMate khác biệt?</h5>
                             <ul>
-                                <li>
-                                    Không phải lăn tăn khi học một mình nữa → luôn có đồng đội kề
-                                    vai sát cánh.
-                                </li>
-                                <li>
-                                    Có hệ thống uy tín → đảm bảo nhóm chất lượng, tránh spam, tài
-                                    liệu ảo.
-                                </li>
-                                <li>
-                                    Rất phù hợp với môn chuyên sâu, project-based ở các trường
-                                    học.
-                                </li>
+                                <li>Không học một mình nữa — luôn có đồng đội sát cánh.</li>
+                                <li>Hệ thống uy tín minh bạch, tránh spam và nhóm ảo.</li>
+                                <li>Phù hợp cho cả học lý thuyết & làm project thực chiến.</li>
                             </ul>
 
-                            <h5 className="section-title">⚙️ Tính năng chính</h5>
+                            <h5 className="section-title"><FaUsers /> Tính năng chính</h5>
                             <ul>
-                                <li>Tìm nhóm học theo môn, mục tiêu, lịch trình.</li>
-                                <li>
-                                    Tạo nhóm học với yêu cầu rõ ràng (VD: cần bạn giỏi code
-                                    Java).
-                                </li>
-                                <li>
-                                    Chat nhóm riêng: chia sẻ tài liệu, vote lịch học, note
-                                    deadline.
-                                </li>
-                                <li>
-                                    Offline Meetup: học trực tiếp, check-in bằng QR & xác minh
-                                    email.
-                                </li>
-                                <li>
-                                    TrustScore: hệ thống uy tín minh bạch → tránh “join cho vui,
-                                    không đóng góp”.
-                                </li>
-                                <li>
-                                    Feedback sau buổi học: đánh giá tinh thần và đóng góp của từng
-                                    thành viên.
-                                </li>
+                                <li>Tìm nhóm học theo môn, lịch, và mục tiêu.</li>
+                                <li>Tạo nhóm học với yêu cầu rõ ràng (ví dụ: cần người code mạnh).</li>
+                                <li>Chat nhóm riêng, chia sẻ tài liệu và vote lịch học.</li>
+                                <li>Meetup Offline thông qua QR check-in.</li>
+                                <li><FaCheckCircle /> TrustScore đảm bảo sự đóng góp công bằng.</li>
                             </ul>
 
                             <div className="text-center mt-4">
                                 <Button
                                     variant="primary"
                                     size="lg"
-                                    className="btn-follow"
-                                    href="https://facebook.com/"
+                                    className="btn-follow gradient-btn"
+                                    href="https://www.facebook.com/profile.php?id=61576987426254"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                 >
-                                    👉 Theo dõi fanpage để cập nhật ngày launch chính thức!
+                                    👉 Theo dõi fanpage để cập nhật ngày launch!
                                 </Button>
                             </div>
-                        </div>
+                        </motion.div>
                     </Col>
                 </Row>
             </Container>
