@@ -1,143 +1,274 @@
-import React, {useEffect, useState} from 'react';
-import { Navbar, Container, Button, Nav, Image } from 'react-bootstrap';
-import { Link, useNavigate  } from 'react-router-dom';
-import '../styles/header.css';
+import React, { useEffect, useState, useMemo } from 'react';
+import { Layout, Menu, Button, Avatar, Space, Typography, Dropdown, Badge, Spin } from 'antd';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import {
+    HomeOutlined,
+    FileTextOutlined,
+    CreditCardOutlined,
+    QuestionCircleOutlined,
+    LogoutOutlined,
+    UserOutlined,
+    LoginOutlined,
+    UserAddOutlined,
+    DownOutlined,
+    WalletOutlined,
+} from '@ant-design/icons';
 import logoImage from '../assets/logo.png';
 import defaultAvatar from '../assets/default-avatar.svg';
+import '../styles/header.css';
 import { useAuth } from '../context/AuthContext';
 import { getCoin, getAvatarBlob } from '../services/account';
+
+const { Header: AntHeader } = Layout;
+const { Text } = Typography;
 
 const Header = () => {
     const { user, logout, requireLogin } = useAuth() || {};
     const navigate = useNavigate();
+    const location = useLocation();
 
-    const displayName = user && (user.username || user.name || user.displayName || user.email || user.id || 'User');
+    const displayName =
+        user?.username || user?.name || user?.displayName || user?.email || 'User';
 
-    // ============================
-    // Avatar Load (giống AccountPage)
-    // ============================
+    const [coinCount, setCoinCount] = useState(user?.tokens || 0);
+    const [loadingCoins, setLoadingCoins] = useState(false);
     const [imgSrc, setImgSrc] = useState(defaultAvatar);
+    const [loadingAvatar, setLoadingAvatar] = useState(true);
+
+    // 🧩 Fetch avatar thật từ backend
+    const fetchAvatar = async () => {
+        if (!user) {
+            setImgSrc(defaultAvatar);
+            return;
+        }
+        try {
+            setLoadingAvatar(true);
+            const blob = await getAvatarBlob();
+            if (blob && blob.size > 0) {
+                const url = URL.createObjectURL(blob);
+                setImgSrc(url);
+            } else {
+                setImgSrc(defaultAvatar);
+            }
+        } catch (err) {
+            console.error('Error fetching avatar in Header:', err);
+            setImgSrc(defaultAvatar);
+        } finally {
+            setLoadingAvatar(false);
+        }
+    };
 
     useEffect(() => {
-        async function fetchAvatar() {
-            if (!user) {
-                setImgSrc(defaultAvatar);
-                return;
-            }
-
-            try {
-                const blob = await getAvatarBlob();
-                if (blob && blob.size > 0) {
-                    const url = URL.createObjectURL(blob);
-                    setImgSrc(url);
-                } else {
-                    setImgSrc(defaultAvatar);
-                }
-            } catch {
-                setImgSrc(defaultAvatar);
-            }
-        }
-
         fetchAvatar();
     }, [user]);
 
-    // ============================
-    // Token / Coin load
-    // ============================
-    const tokenCountFromUser = user && (typeof user.tokens !== 'undefined' ? user.tokens : 0);
-    const [coinCount, setCoinCount] = useState(tokenCountFromUser || 0);
-    const [loadingCoins, setLoadingCoins] = useState(false);
-
+    // 🪙 Fetch số coin
     useEffect(() => {
         let mounted = true;
-        async function fetchCoins() {
-            if (!user) return;
-            const bearer = user.accessToken || user.token || user.jwt || null;
+        if (!user) {
+            setCoinCount(0);
+            return;
+        }
+
+        const bearer =
+            user.accessToken ||
+            user.token ||
+            user.authToken ||
+            user.jwt ||
+            user.authorization;
+
+        const fetchCoins = async () => {
             setLoadingCoins(true);
             try {
                 const resp = await getCoin(bearer);
-                if (resp && resp.result && typeof resp.result.coin !== 'undefined') {
-                    if (mounted) setCoinCount(Number(resp.result.coin) || 0);
+                if (
+                    resp &&
+                    (resp.code === 200 || resp.code === 0) &&
+                    resp.result?.coin !== undefined &&
+                    mounted
+                ) {
+                    setCoinCount(Number(resp.result.coin) || 0);
                 }
+            } catch {
+                // ignore
             } finally {
                 if (mounted) setLoadingCoins(false);
             }
-        }
+        };
+
         fetchCoins();
         return () => { mounted = false; };
     }, [user]);
 
-    const handleMyRoomClick = (e) => {
-        e.preventDefault();
-        requireLogin(() => navigate('/room'));
+    const handleMyRoomClick = React.useCallback(() => {
+        const goToRoom = () => navigate('/room');
+        if (!user) {
+            navigate('/login');
+            return;
+        }
+        if (requireLogin && typeof requireLogin === 'function') {
+            requireLogin(goToRoom);
+        } else {
+            goToRoom();
+        }
+    }, [user, navigate, requireLogin]);
+
+    // === Dropdown Menu ===
+    const userMenuItems = useMemo(
+        () => [
+            {
+                key: 'account',
+                icon: <UserOutlined />,
+                label: 'Tài khoản của tôi',
+                onClick: () => navigate('/account'),
+            },
+            {
+                key: 'wallet',
+                icon: <WalletOutlined />,
+                label: (
+                    <div
+                        style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            minWidth: 150,
+                        }}
+                    >
+                        <span>Ví của tôi</span>
+                        <Badge
+                            count={coinCount}
+                            showZero
+                            style={{
+                                backgroundColor: '#52c41a',
+                                boxShadow: '0 0 4px rgba(0,0,0,0.2)',
+                            }}
+                        />
+                    </div>
+                ),
+                onClick: () => navigate('/pricing'),
+            },
+            { type: 'divider' },
+            {
+                key: 'logout',
+                icon: <LogoutOutlined />,
+                label: 'Đăng xuất',
+                danger: true,
+                onClick: () => logout?.(),
+            },
+        ],
+        [navigate, logout, coinCount]
+    );
+
+    const menuItems = useMemo(
+        () => [
+            {
+                key: 'myroom',
+                icon: <HomeOutlined />,
+                label: 'Phòng của tôi',
+                onClick: handleMyRoomClick,
+            },
+            {
+                key: 'documents',
+                icon: <FileTextOutlined />,
+                label: <Link to="/documents">Tài liệu</Link>,
+            },
+            {
+                key: 'pricing',
+                icon: <CreditCardOutlined />,
+                label: <Link to="/pricing">Buy Tokens</Link>,
+            },
+            {
+                key: 'about',
+                icon: <QuestionCircleOutlined />,
+                label: <Link to="/about">About Us</Link>,
+            },
+        ],
+        [handleMyRoomClick]
+    );
+
+    const getSelectedKey = () => {
+        const path = location.pathname;
+        if (path === '/room') return ['myroom'];
+        if (path === '/documents') return ['documents'];
+        if (path === '/pricing') return ['pricing'];
+        if (path === '/about') return ['about'];
+        return [];
     };
 
     return (
-        <Navbar expand="lg" className="studystream-header">
-            <Container fluid>
-                <Navbar.Brand as={Link} to="/" className="studystream-logo">
-                    <div className="logo-icon">
-                        <img src={logoImage} alt="StudyMate Logo" className="logo-image" />
-                    </div>
-                </Navbar.Brand>
+        <AntHeader className="studymate-header">
+            <div className="header-container">
+                {/* Logo */}
+                <Link to="/" className="header-logo">
+                    <img src={logoImage} alt="StudyMate Logo" className="logo-image" />
+                </Link>
 
-                <Navbar.Toggle aria-controls="main-navbar-nav" className="border-0" />
-                <Navbar.Collapse id="main-navbar-nav">
-                    <Nav className="me-auto">
-                        <Nav.Link href="#" onClick={handleMyRoomClick} className="nav-link-studystream">
-                            <i className="bi bi-easel me-2"></i>Phòng của tôi
-                        </Nav.Link>
-                        <Nav.Link as={Link} to="/documents" className="nav-link-studystream">
-                            <i className="bi bi-folder me-2"></i>Tài liệu
-                        </Nav.Link>
-                        <Nav.Link as={Link} to="/pricing" className="nav-link-studystream">
-                            <i className="bi bi-star me-2"></i>Buy tokens
-                        </Nav.Link>
-                        <Nav.Link as={Link} to="/about" className="nav-link-studystream">
-                            <i className="bi bi-info-circle me-2"></i>About Us
-                        </Nav.Link>
-                    </Nav>
+                {/* Menu */}
+                <Menu
+                    mode="horizontal"
+                    className="header-menu"
+                    selectedKeys={getSelectedKey()}
+                    items={menuItems}
+                />
 
-                    <Nav className="gap-2 align-items-center">
-                        {!user ? (
-                            <>
-                                <Button as={Link} to="/login" variant="outline-primary" className="btn-login">
+                {/* Right Section */}
+                <div className="header-actions">
+                    {!user ? (
+                        <Space size={12}>
+                            <Link to="/login">
+                                <Button icon={<LoginOutlined />} size="large" className="btn-login">
                                     Đăng nhập
                                 </Button>
-                                <Button as={Link} to="/register" variant="primary" className="btn-register">
-                                    Tạo tài khoản
-                                </Button>
-                            </>
-                        ) : (
-                            <div className="d-flex align-items-center gap-3 user-chip">
-                                <Link to="/account" className="d-flex align-items-center gap-2 text-decoration-none text-dark">
-                                    <Image
-                                        src={imgSrc}
-                                        roundedCircle
-                                        width={40}
-                                        height={40}
-                                        alt="avatar"
-                                        onError={() => setImgSrc(defaultAvatar)}
-                                    />
-                                    <div className="d-flex flex-column pe-2">
-                                        <strong className="user-name">{displayName}</strong>
-                                        <small className="text-muted">Xu: {loadingCoins ? '...' : coinCount}</small>
-                                    </div>
-                                </Link>
-
+                            </Link>
+                            <Link to="/register">
                                 <Button
-                                    variant="outline-secondary"
-                                    size="sm"
-                                    onClick={() => logout && logout()}
+                                    type="primary"
+                                    icon={<UserAddOutlined />}
+                                    size="large"
+                                    className="btn-register"
                                 >
-                                    Đăng xuất
+                                    Đăng ký
                                 </Button>
-                            </div>
-                        )}
-                    </Nav>
-                </Navbar.Collapse>
-            </Container>
-        </Navbar>
+                            </Link>
+                        </Space>
+                    ) : (
+                        <Space size={16}>
+                            {/* User Dropdown */}
+                            <Dropdown
+                                menu={{ items: userMenuItems }}
+                                trigger={['click']}
+                                placement="bottomRight"
+                                getPopupContainer={(triggerNode) => triggerNode.parentElement}
+                            >
+                                <div
+                                    className="user-profile"
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                    }}
+                                >
+                                    {loadingAvatar ? (
+                                        <Spin size="small" />
+                                    ) : (
+                                        <Avatar
+                                            src={imgSrc}
+                                            size={40}
+                                            icon={<UserOutlined />}
+                                            onError={() => setImgSrc(defaultAvatar)}
+                                            className="user-avatar"
+                                        />
+                                    )}
+                                    <div className="user-info">
+                                        <Text className="user-name">{displayName}</Text>
+                                        <DownOutlined className="dropdown-icon" />
+                                    </div>
+                                </div>
+                            </Dropdown>
+                        </Space>
+                    )}
+                </div>
+            </div>
+        </AntHeader>
     );
 };
 

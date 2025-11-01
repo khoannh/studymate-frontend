@@ -1,27 +1,21 @@
 import React, { useState } from "react";
-import { Modal, Button, Form, Spinner } from "react-bootstrap";
+import { Modal, Form, Input, Button, Spin } from "antd";
 import { uploadDocument } from "../services/document";
 import { useToast } from "../context/ToastContext";
-import "../styles/RoomDocumentUploadModal.css";
+import {
+  UploadOutlined,
+  FileTextOutlined,
+  LinkOutlined,
+  InfoCircleOutlined,
+} from "@ant-design/icons";
 
-const RoomDocumentUploadModal = ({ show, onHide, roomId, onUploadSuccess  }) => {
+const RoomDocumentUploadModal = ({ show, onHide, roomId, onUploadSuccess }) => {
   const toast = useToast();
-  const [form, setForm] = useState({
-    documentName: "",
-    documentURL: "",
-    description: "",
-  });
+  const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    if (!form.documentName.trim() || !form.documentURL.trim()) {
+  const handleSubmit = async (values) => {
+    if (!values.documentName?.trim() || !values.documentURL?.trim()) {
       toast.showToast({
         message: "Vui lòng nhập đầy đủ tên và URL tài liệu!",
         variant: "warning",
@@ -31,15 +25,15 @@ const RoomDocumentUploadModal = ({ show, onHide, roomId, onUploadSuccess  }) => 
 
     setLoading(true);
     try {
-      const res = await uploadDocument(roomId, form);
+      const res = await uploadDocument(roomId, values);
       if (res.code === 201) {
         toast.showToast({
           message: "Tải tài liệu thành công!",
           variant: "success",
         });
-        onUploadSuccess?.(); // reload danh sách
+        onUploadSuccess?.();
         onHide();
-        setForm({ documentName: "", documentURL: "", description: "" });
+        form.resetFields();
       } else {
         toast.showToast({
           message: res.message || "Không thể tải tài liệu",
@@ -54,73 +48,84 @@ const RoomDocumentUploadModal = ({ show, onHide, roomId, onUploadSuccess  }) => 
   };
 
   return (
-    <Modal show={show} onHide={onHide} centered>
-      <Modal.Header closeButton>
-        <Modal.Title>Tải tài liệu lên</Modal.Title>
-      </Modal.Header>
-      <Modal.Body>
-        <Form onSubmit={handleSubmit}>
-          <Form.Group className="mb-3">
-            <Form.Label>Tên tài liệu</Form.Label>
-            <Form.Control
-              type="text"
-              name="documentName"
-              value={form.documentName}
-              onChange={handleChange}
-              placeholder="Nhập tên tài liệu"
-              required
-            />
-          </Form.Group>
+    <Modal
+      open={show}
+      onCancel={onHide}
+      title={
+        <span style={{ fontWeight: 700, fontSize: "1.2rem", color: "#333" }}>
+          <UploadOutlined /> Tải tài liệu lên
+        </span>
+      }
+      centered
+      footer={null}
+      maskClosable={false}
+      styles={{
+        body: {
+          padding: "24px",
+        },
+      }}
+    >
+      <Form
+        layout="vertical"
+        form={form}
+        onFinish={handleSubmit}
+        style={{ marginTop: "8px" }}
+      >
+        <Form.Item
+          label="Tên tài liệu"
+          name="documentName"
+          rules={[{ required: true, message: "Vui lòng nhập tên tài liệu" }]}
+        >
+          <Input
+            prefix={<FileTextOutlined />}
+            placeholder="Nhập tên tài liệu"
+            size="large"
+          />
+        </Form.Item>
 
-          <Form.Group className="mb-3">
-            <Form.Label>URL tài liệu</Form.Label>
-            <Form.Control
-              type="text"
-              name="documentURL"
-              value={form.documentURL}
-              onChange={handleChange}
-              placeholder="https://example.com/..."
-              required
-            />
-          </Form.Group>
+        <Form.Item
+          label="URL tài liệu"
+          name="documentURL"
+          rules={[{ required: true, message: "Vui lòng nhập URL tài liệu" }]}
+        >
+          <Input
+            prefix={<LinkOutlined />}
+            placeholder="https://example.com/..."
+            size="large"
+          />
+        </Form.Item>
 
-          <Form.Group className="mb-3">
-            <Form.Label>Mô tả</Form.Label>
-            <Form.Control
-              as="textarea"
-              rows={3}
-              name="description"
-              value={form.description}
-              onChange={handleChange}
-              placeholder="Nhập mô tả ngắn về tài liệu"
-            />
-          </Form.Group>
+        <Form.Item label="Mô tả" name="description">
+          <Input.TextArea
+            rows={3}
+            placeholder="Nhập mô tả ngắn về tài liệu"
+            prefix={<InfoCircleOutlined />}
+          />
+        </Form.Item>
 
-          <div className="text-end">
-            <Button
-              variant="secondary"
-              className="me-2"
-              onClick={onHide}
-              disabled={loading}
-            >
-              Hủy
-            </Button>
-            <Button
-              variant="success"
-              type="submit"
-              disabled={loading}
-            >
-              {loading ? (
-                <>
-                  <Spinner size="sm" animation="border" /> Đang tải...
-                </>
-              ) : (
-                "Tải lên"
-              )}
-            </Button>
-          </div>
-        </Form>
-      </Modal.Body>
+        <div style={{ textAlign: "right", marginTop: 16 }}>
+          <Button
+            onClick={onHide}
+            style={{ marginRight: 10, borderRadius: 8 }}
+            disabled={loading}
+          >
+            Hủy
+          </Button>
+          <Button
+            type="primary"
+            htmlType="submit"
+            loading={loading}
+            style={{
+              borderRadius: 8,
+              background: "linear-gradient(90deg, #198754, #28a745)",
+              border: "none",
+              fontWeight: 600,
+            }}
+          >
+            {loading ? "Đang tải..." : "Tải lên"}
+          </Button>
+        </div>
+      </Form>
     </Modal>
   );
 };

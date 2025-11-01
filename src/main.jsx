@@ -4,6 +4,7 @@ import './index.css'
 import App from './App.jsx'
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
+import 'antd/dist/reset.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
