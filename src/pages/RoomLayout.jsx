@@ -11,6 +11,7 @@ import ChatBox from '../components/ChatBox';
 import RoomDocumentModal from '../components/RoomDocumentModal';
 import RoomMembersModal from '../components/RoomMembersModal';
 import RoomScheduleModal from '../components/RoomScheduleModal';
+import QuizModal from '../components/QuizModal';
 
 const RoomLayout = () => {
   const [selectedRoom, setSelectedRoom] = useState(null);
@@ -21,6 +22,7 @@ const RoomLayout = () => {
   const [showDocsModal, setShowDocsModal] = useState(false); // modal tài liệu
   const [showMembersModal, setShowMembersModal] = useState(false); //modal thành viên
   const [showScheduleModal, setShowScheduleModal] = useState(false); //modal schedule
+  const [showQuizModal, setShowQuizModal] = useState(false); // modal quiz
 
   // check có phải chủ phòng hay không
   const storedUser = JSON.parse(localStorage.getItem("studymate_user"));
@@ -137,7 +139,7 @@ const RoomLayout = () => {
                   </div>
                 </div>
 
-               
+
               </div>
 
 
@@ -172,10 +174,15 @@ const RoomLayout = () => {
                   </div>
 
 
-                  <div className="utility-item" title="Ghi chú (sắp có)">
-                    <i className="bi bi-journal-text text-warning"></i>
-                    <span>Ghi chú</span>
+                  <div
+                    className="utility-item"
+                    title="Quiz ôn tập"
+                    onClick={() => setShowQuizModal(true)}
+                  >
+                    <i className="bi bi-question-circle text-warning"></i>
+                    <span>Quiz ôn tập</span>
                   </div>
+
 
                   <div className="utility-item" title="Bảng điểm (sắp có)">
                     <i className="bi bi-bar-chart-line text-danger"></i>
@@ -192,7 +199,7 @@ const RoomLayout = () => {
                   </div>
                 </div>
 
-                 <Button
+                <Button
                   variant="custom-orange"
                   className="w-100 rounded-pill mt-3 fw-semibold"
                   onClick={handleLeaveRoom}
@@ -222,6 +229,13 @@ const RoomLayout = () => {
                 onHide={() => setShowScheduleModal(false)}
                 roomId={selectedRoom.roomID || selectedRoom.id}
               />
+              {/* Modal quiz */}
+              <QuizModal
+                show={showQuizModal}
+                onHide={() => setShowQuizModal(false)}
+                roomId={selectedRoom?.roomID || selectedRoom?.id}
+              />
+
 
 
             </>

@@ -19,6 +19,7 @@ import PackageManagementPage from "./pages/PackageManagementPage.jsx";
 import CreateReportPage from "./pages/CreateReportPage.jsx";
 import ReportManagementPage from "./pages/ReportManagementPage.jsx";
 import UserManagementPage from "./pages/UserManagementPage.jsx";
+import Quiz from "./pages/Quiz.jsx";
 import AdminDashboardPage from "./pages/AdminDashboardPage.jsx";
 // Component Placeholder cho các trang chưa xây dựng (Tạm thời)
 const Placeholder = ({ title }) => (
@@ -62,7 +63,7 @@ const App = () => {
         {/* ---------------------------------- */}
         {/* II. USER ROUTES (Truy cập sau khi đăng nhập) */}
         {/* ---------------------------------- */}
-
+        <Route path="/quiz/:quizSetId" element={<Quiz />} />
         {/* Trang Room chi tiết (Sẽ cần bảo vệ bằng Auth Guard sau) */}
         <Route path="/room/:id" element={<Placeholder title="Phòng Học Nhóm" />} />
         <Route path="/profile" element={<Placeholder title="Trang Cá Nhân" />} />
