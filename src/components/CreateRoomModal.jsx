@@ -11,6 +11,7 @@ const CreateRoomModal = ({ open, onCancel, onRoomCreated }) => {
     roomDescription: '',
     topic: '',
     public: true,
+    roomPassword: '',
     maxNumberOfMembers: 10,
   };
 
@@ -37,6 +38,7 @@ const CreateRoomModal = ({ open, onCancel, onRoomCreated }) => {
       roomDescription: formData.roomDescription.trim(),
       topic: formData.topic.trim(),
       public: formData.public,
+      roomPassword: formData.isPublic ? null : formData.roomPassword.trim(),
       maxNumberOfMembers: parseInt(formData.maxNumberOfMembers, 10),
     };
 
@@ -108,6 +110,18 @@ const CreateRoomModal = ({ open, onCancel, onRoomCreated }) => {
           />
         </Form.Item>
 
+        
+        {!formData.public && (
+          <Form.Item label={<Text strong>Mật khẩu phòng</Text>} required>
+            <Input.Password
+              placeholder="Nhập mật khẩu phòng riêng tư..."
+              value={formData.roomPassword}
+              onChange={(e) => handleChange('roomPassword', e.target.value)}
+            />
+          </Form.Item>
+        )}
+
+
         <Button
           type="primary"
           htmlType="submit"
@@ -118,7 +132,7 @@ const CreateRoomModal = ({ open, onCancel, onRoomCreated }) => {
             border: 'none',
           }}
         >
-          {loading ? 'Đang tạo...' : '🚀 Tạo phòng'}
+          {loading ? 'Đang tạo...' : 'Tạo phòng'}
         </Button>
       </Form>
     </Modal>

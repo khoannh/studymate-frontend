@@ -167,20 +167,20 @@ const Header = () => {
                 label: 'Phòng của tôi',
                 onClick: handleMyRoomClick,
             },
-            {
-                key: 'documents',
-                icon: <FileTextOutlined />,
-                label: <Link to="/documents">Tài liệu</Link>,
-            },
+            // {
+            //     key: 'documents',
+            //     icon: <FileTextOutlined />,
+            //     label: <Link to="/documents">Tài liệu</Link>,
+            // },
             {
                 key: 'pricing',
                 icon: <CreditCardOutlined />,
-                label: <Link to="/pricing">Buy Tokens</Link>,
+                label: <Link to="/pricing">Mua gói</Link>,
             },
             {
                 key: 'about',
                 icon: <QuestionCircleOutlined />,
-                label: <Link to="/about">About Us</Link>,
+                label: <Link to="/about">Về chúng tôi</Link>,
             },
         ],
         [handleMyRoomClick]

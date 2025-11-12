@@ -25,9 +25,9 @@ export const getRoomById = async (roomId) => {
   }
 };
 
-export const joinRoom = async (roomId) => {
+export const joinRoom = async (roomId, roomPassword = null) => {
   try {
-    const res = await axios.post(`${API_BASE}/room-management/room/${roomId}/join`, {}, { headers: buildAuthHeader() });
+    const res = await axios.post(`${API_BASE}/room-management/room/${roomId}/join`, roomPassword  ? { roomPassword  } : {}, { headers: buildAuthHeader() });
     return res.data;
   } catch (err) {
     if (err.response && err.response.data) return err.response.data;
