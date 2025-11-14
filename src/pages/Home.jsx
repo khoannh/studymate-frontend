@@ -79,7 +79,7 @@ const Home = () => {
                 >
                   Tạo phòng học
                 </Button>
-                <Button
+                {/* <Button
                   type="default"
                   shape="round"
                   size="large"
@@ -87,7 +87,7 @@ const Home = () => {
                   className="btn-outline-secondary"
                 >
                   Khám phá phòng học
-                </Button>
+                </Button> */}
               </Space>
             </Col>
 

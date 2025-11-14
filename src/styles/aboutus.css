@@ -1,70 +1,305 @@
-.aboutus-page {
-    min-height: 100vh;
+@import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap'); /* <<< THAY ĐỔI FONT */
+
+/* === CÀI ĐẶT CHUNG === */
+.aboutus-outer {
+  background-color: #f8f9fa; /* Nền xám nhạt cao cấp */
+  min-height: 100vh;
+  font-family: 'Inter', sans-serif;
+  color: #374151; /* Màu chữ chính */
 }
 
-.gradient-bg {
-    background: linear-gradient(135deg, #4f68ff 0%, #7f4bff 50%, #ffffff 100%);
-    padding-bottom: 60px;
+.aboutus-container {
+  max-width: 1024px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+/* === PHẦN HERO === */
+.aboutus-hero {
+  text-align: center;
+  margin-bottom: 64px;
 }
 
 .aboutus-logo {
-    width: 120px;
-    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15));
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  border-radius: 24px;
+  box-shadow: 0 10px 40px rgba(28, 85, 184, 0.15);
+  margin-bottom: 24px;
 }
 
 .aboutus-title {
-    font-weight: 700;
-    font-size: 2.4rem;
-    color: #1b1f3b;
+  font-weight: 800;
+  font-size: 3rem; /* 48px */
+  margin: 0 0 16px 0;
+  color: #1f2937;
 }
 
-.highlight {
-    background: linear-gradient(90deg, #4f68ff, #b084ff);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    font-weight: 800;
+.aboutus-brand-gradient {
+  background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
-.aboutus-card {
-    background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(14px);
-    border-radius: 18px;
-    border: 1px solid rgba(255, 255, 255, 0.4);
+/* === CSS MỚI CHO QUOTE === */
+.aboutus-quote-block {
+  max-width: 720px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 24px 28px;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+  border: 1px solid #f0f0f0;
 }
 
+.aboutus-quote {
+  font-family: 'Patrick Hand', cursive; /* <<< THAY ĐỔI */
+  font-size: 2rem; /* 32px */ /* <<< THAY ĐỔI */
+  font-weight: 400; /* <<< THAY ĐỔI */
+  font-style: normal;
+  color: #374151;
+  line-height: 1.6;
+  margin: 0 0 12px 0;
+}
+
+.aboutus-quote-attribution {
+  display: block; /* Giống <figcaption> */
+  font-family: 'Patrick Hand', cursive; /* <<< THAY ĐỔI */
+  font-size: 1.35rem; /* 22px */ /* <<< THAY ĐỔI */
+  font-weight: 400; /* <<< THAY ĐỔI */
+  color: #1f2937;
+}
+
+.aboutus-quote-meme {
+  font-size: 1rem; /* 16px */
+  font-weight: 500;
+  color: #ef4444; /* Màu đỏ cho vui */
+  margin: 8px 0 0 0;
+  font-family: 'Courier New', Courier, monospace; /* Font kiểu "meme" */
+  transform: rotate(-2deg); /* Hơi nghiêng cho nó "nghịch" */
+  display: inline-block; /* Để transform hoạt động */
+  padding: 2px 6px;
+  background: #fef2f2; /* Nền đỏ nhạt */
+  border-radius: 4px;
+}
+/* === KẾT THÚC CSS MỚI === */
+
+
+/* === LƯỚI TÍNH NĂNG (SỨ MỆNH & VÌ SAO) === */
+.aboutus-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 64px;
+}
+
+.aboutus-feature-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+  border: 1px solid #f0f0f0;
+}
+
+.feature-card-title {
+  font-weight: 700;
+  font-size: 1.5rem; /* 24px */
+  color: #3b82f6; /* Màu xanh chủ đạo */
+  margin: 0 0 24px 0;
+}
+
+.feature-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.feature-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+  font-size: 1rem; /* 16px */
+  color: #4b5563;
+  line-height: 1.5;
+}
+
+.feature-item:last-child {
+  margin-bottom: 0;
+}
+
+.feature-item-icon {
+  font-size: 1.25rem; /* 20px */
+  color: #8b5cf6; /* Màu tím */
+  margin-top: 4px; /* Căn chỉnh với dòng text đầu tiên */
+  flex-shrink: 0;
+}
+
+.feature-item-text {
+  flex: 1;
+}
+
+/* === PHẦN ĐỘI NGŨ === */
 .section-title {
-    margin-top: 24px;
-    margin-bottom: 6px;
-    font-weight: 600;
-    font-size: 1.1rem;
-    color: #3c3f61;
-    display: flex;
-    align-items: center;
-    gap: 8px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 2rem; /* 32px */
+  color: #1f2937;
+  margin-bottom: 40px;
 }
 
-.intro-text {
-    font-size: 1.05rem;
-    margin-bottom: 20px;
-    color: #333;
+.aboutus-team-section {
+  margin-bottom: 64px;
 }
 
-ul li {
-    margin-left: 12px;
-    margin-bottom: 6px;
-    color: #444;
+.team-grid {
+  display: grid;
+  /* Grid tự động co giãn, tối thiểu 200px 1 thẻ */
+  grid-template-columns: repeat(3, 1fr); /* <<< THAY ĐỔI: Từ 6 cột thành 3 cột */
+  gap: 24px;
 }
 
-.gradient-btn {
-    background: linear-gradient(90deg, #4f68ff, #8f57ff);
-    border: none;
-    padding: 12px 26px;
-    border-radius: 10px;
-    font-size: 1.05rem;
-    transition: 0.3s;
+.team-card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.gradient-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(98, 75, 255, 0.35);
+.team-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+.team-avatar {
+  font-size: 4.5rem; /* 72px */
+  color: #d1d5db; /* Màu xám cho icon avatar */
+  margin-bottom: 16px;
+}
+
+/* Dùng class này nếu bạn thay bằng ảnh thật */
+.team-avatar-img {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 16px;
+}
+
+.team-member-name {
+  font-size: 1.125rem; /* 18px */
+  font-weight: 600;
+  color: #111827;
+  margin: 0;
+}
+
+.team-member-role {
+  font-size: 0.9rem; /* 14px */
+  color: #6b7280;
+  margin: 4px 0 0 0;
+}
+
+
+/* === FOOTER & SOCIALS === */
+.aboutus-footer {
+  border-top: 1px solid #e5e7eb;
+  padding-top: 48px;
+  text-align: center;
+}
+
+.aboutus-social-row {
+  display: flex;
+  justify-content: center;
+  gap: 24px; /* Giãn cách các icon */
+  margin: 0 0 24px 0;
+}
+
+.aboutus-social-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  font-size: 1.25rem; /* 20px */
+  color: #6b7280;
+  background-color: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+}
+
+.aboutus-social-icon:hover {
+  color: #fff;
+  border-color: #3b82f6;
+  background-color: #3b82f6;
+  transform: scale(1.1);
+}
+
+.aboutus-copyright {
+  font-size: 0.9rem;
+  color: #9ca3af;
+}
+
+
+/* === RESPONSIVE === */
+@media (max-width: 768px) {
+  .aboutus-grid {
+    /* Chuyển 2 cột thành 1 cột */
+    grid-template-columns: 1fr;
+  }
+
+  .aboutus-title {
+    font-size: 2.5rem; /* 40px */
+  }
+
+  /* .aboutus-slogan {
+    font-size: 1.125rem; 
+  } */
+
+  .aboutus-quote {
+    font-size: 1.25rem; /* 20px */
+  }
+  .aboutus-quote-attribution {
+    font-size: 1rem; /* 16px */
+  }
+
+  .section-title {
+    font-size: 1.75rem; /* 28px */
+  }
+
+  .team-grid {
+    /* Trên di động, luôn là 2 cột */
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.aboutus-feedback {
+  margin-top: 15px;
+  font-size: 1.05rem;
+  color: #444;
+  text-align: center;
+}
+
+.aboutus-feedback-link {
+  color: #8b5cf6;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.aboutus-feedback-link:hover {
+  text-decoration: underline;
+  color: #a855f7;
+}
+
+
+@media (max-width: 480px) {
+  .team-grid {
+    /* Trên di động rất nhỏ, 1 cột */
+    grid-template-columns: 1fr;
+  }
 }

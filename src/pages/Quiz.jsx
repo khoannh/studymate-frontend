@@ -406,11 +406,14 @@ const Quiz = () => {
                     setScore(null);
                     setAnswers({});
                     setCurrentPage(1);
+                    setShowReview(false);  // reset review
+                    setIsStarted(false);   // reset trạng thái quiz
                   }}
                   style={{ marginBottom: 8 }}
                 >
                   Làm lại
                 </Button>
+
                 <div style={{ fontSize: 12, color: "#888" }}>
                   Các đáp án chỉ mang tính tham khảo dựa trên truy vấn của Gemini.
                   Vui lòng kiểm tra kỹ.

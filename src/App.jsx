@@ -21,11 +21,13 @@ import ReportManagementPage from "./pages/ReportManagementPage.jsx";
 import UserManagementPage from "./pages/UserManagementPage.jsx";
 import Quiz from "./pages/Quiz.jsx";
 import AdminDashboardPage from "./pages/AdminDashboardPage.jsx";
+import PaymentSuccess from "./pages/PaymentSuccess.jsx";
+import PaymentCancel from "./pages/PaymentCancel.jsx";
 // Component Placeholder cho các trang chưa xây dựng (Tạm thời)
 const Placeholder = ({ title }) => (
     <div style={{ backgroundColor: '#f0f8ff', minHeight: '100vh', padding: '100px', textAlign: 'center' }}>
         <h1 className="text-primary">{title}</h1>
-        <p className="lead">Đây là trang placeholder. Cần xây dựng giao diện chi tiết.</p>
+        <p className="lead">OMG 😱 Bạn đã vào nhầm đường dẫn rồi !</p>
     </div>
 );
 
@@ -55,11 +57,12 @@ const App = () => {
         {/* Các trang Điều hướng phụ */}
         <Route path="/rooms" element={<Placeholder title="Danh sách Phòng Học" />} />
         <Route path="/documents" element={<Placeholder title="Kho Tài liệu" />} />
-          <Route path="/pricing" element={<PricingPage />} />
-        <Route path="/about" element={<Placeholder title="Về StudyMate" />} />
-          <Route path="/update-account" element={<UpdateAccountPage />} />
-          <Route path="/renew-password" element={<RenewPasswordPage />} />
-          <Route path="/account" element={<AccountPage/>} />
+        <Route path="/pricing" element={<PricingPage />} />
+        <Route path="/payment-success" element={<PaymentSuccess />} />
+        <Route path="/payment-cancel" element={<PaymentCancel />} />
+        <Route path="/update-account" element={<UpdateAccountPage />} />
+        <Route path="/renew-password" element={<RenewPasswordPage />} />
+        <Route path="/account" element={<AccountPage/>} />
         {/* ---------------------------------- */}
         {/* II. USER ROUTES (Truy cập sau khi đăng nhập) */}
         {/* ---------------------------------- */}

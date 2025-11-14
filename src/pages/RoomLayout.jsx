@@ -12,6 +12,7 @@ import RoomDocumentModal from '../components/RoomDocumentModal';
 import RoomMembersModal from '../components/RoomMembersModal';
 import RoomScheduleModal from '../components/RoomScheduleModal';
 import QuizModal from '../components/QuizModal';
+import WhiteboardModal from '../components/WhiteboardModal';
 
 const RoomLayout = () => {
   const [selectedRoom, setSelectedRoom] = useState(null);
@@ -23,6 +24,7 @@ const RoomLayout = () => {
   const [showMembersModal, setShowMembersModal] = useState(false); //modal thành viên
   const [showScheduleModal, setShowScheduleModal] = useState(false); //modal schedule
   const [showQuizModal, setShowQuizModal] = useState(false); // modal quiz
+  const [showWhiteboardModal, setShowWhiteboardModal] = useState(false); // modal whiteboard
 
   // check có phải chủ phòng hay không
   const storedUser = JSON.parse(localStorage.getItem("studymate_user"));
@@ -158,11 +160,15 @@ const RoomLayout = () => {
                     <span>Tài liệu</span>
                   </div>
 
-                  {/* Các icon placeholder (thêm chức năng sau) */}
-                  <div className="utility-item" title="Bảng trắng (sắp có)">
+                  <div
+                    className="utility-item"
+                    title="Bảng trắng"
+                    onClick={() => setShowWhiteboardModal(true)}
+                  >
                     <i className="bi bi-brush text-success"></i>
                     <span>Bảng trắng</span>
                   </div>
+
 
                   <div
                     className="utility-item"
@@ -235,6 +241,12 @@ const RoomLayout = () => {
                 onHide={() => setShowQuizModal(false)}
                 roomId={selectedRoom?.roomID || selectedRoom?.id}
               />
+              {/* modal whiteboard */}
+              <WhiteboardModal
+                show={showWhiteboardModal}
+                onHide={() => setShowWhiteboardModal(false)}
+              />
+
 
 
 
