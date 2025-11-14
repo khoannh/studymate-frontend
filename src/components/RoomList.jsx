@@ -14,6 +14,7 @@ import {
   Divider,
   Input,
   Form,
+  Radio,
 } from 'antd';
 import {
   GlobalOutlined,
@@ -33,13 +34,17 @@ import { useAuth } from '../context/AuthContext';
 const { Title, Text } = Typography;
 
 const RoomList = ({ refreshSignal = 0 }) => {
-  const [rooms, setRooms] = useState([]);
+  const [rooms, setRooms] = useState([]); // raw rooms từ API
   const [loading, setLoading] = useState(true);
 
-  const [page, setPage] = useState(0);
+  const [filteredRooms, setFilteredRooms] = useState([]); // rooms sau khi filter/search
+  // --- Thêm state cho search và filter ---
+  const [searchValue, setSearchValue] = useState('');
+  const [filterAccess, setFilterAccess] = useState('all'); // 'all' | 'public' | 'private'
+  const [page, setPage] = useState(0); // NB: giữ page ở đây để phân trang filteredRooms
   const [size] = useState(9);
-  const [totalPages, setTotalPages] = useState(0);
-  const [totalElements, setTotalElements] = useState(0);
+  const [totalPages, setTotalPages] = useState(0); // thực ra không cần dùng cho rooms gốc nữa
+  const [totalElements, setTotalElements] = useState(0); // thực ra không cần dùng cho rooms gốc nữa
 
   const toast = useToast();
   const { requireLogin } = useAuth();
@@ -58,15 +63,13 @@ const RoomList = ({ refreshSignal = 0 }) => {
   const [pwForm] = Form.useForm(); // <-- hook at top component level (OK)
 
   // Fetch rooms
-  const fetchRooms = async (requestedPage = 0) => {
+  const fetchRooms = async () => {
     setLoading(true);
     try {
-      const resp = await getRooms({ page: requestedPage, size });
+      const resp = await getRooms({ page: 0, size: 500 }); // lấy nhiều để front lọc (nếu backend trả về đủ)
       if (resp && (resp.code === 0 || resp.code === 200)) {
         const result = resp.result || {};
         setRooms(result.content || []);
-        setTotalPages(result.totalPages ?? 0);
-        setTotalElements(result.totalElements ?? 0);
       } else {
         toast.showToast({
           message: resp?.message || 'Lỗi khi lấy danh sách phòng',
@@ -117,7 +120,7 @@ const RoomList = ({ refreshSignal = 0 }) => {
       });
       if (showModal) setShowModal(false);
       if (pwModalOpen) setPwModalOpen(false);
-      await fetchRooms(page);
+      await fetchRooms(); // Refresh the list after joining
       return resp;
     } else {
       // ❌ KHÔNG throw nữa
@@ -180,9 +183,36 @@ const RoomList = ({ refreshSignal = 0 }) => {
     }
   };
 
+  // Filter và search ở client:
+  useEffect(() => {
+    let filtered = [...rooms];
+    if (searchValue) {
+      // search không phân biệt hoa thường
+      const keyword = searchValue.trim().toLowerCase();
+      filtered = filtered.filter(r => (r.roomName || r.name || '').toLowerCase().includes(keyword));
+    }
+    if (filterAccess !== 'all') {
+      const isPublic = filterAccess === 'public';
+      filtered = filtered.filter(r => !!r.public === isPublic);
+    }
+    setTotalElements(filtered.length);
+    setTotalPages(Math.ceil(filtered.length / size));
+    setFilteredRooms(filtered);
+    setPage(0); // reset về trang đầu mỗi khi search/filter
+  }, [rooms, searchValue, filterAccess, size]);
+
+  // Handler cho search và filter
+  const handleSearch = (value) => {
+    setSearchValue(value);
+  };
+
+  const handleFilterChange = (value) => {
+    setFilterAccess(value);
+  };
+
   useEffect(() => {
     mountedRef.current = true;
-    fetchRooms(0);
+    fetchRooms();
     return () => {
       mountedRef.current = false;
     };
@@ -191,8 +221,7 @@ const RoomList = ({ refreshSignal = 0 }) => {
 
   useEffect(() => {
     if (!mountedRef.current) return;
-    setPage(0);
-    fetchRooms(0);
+    fetchRooms();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refreshSignal]);
 
@@ -200,21 +229,39 @@ const RoomList = ({ refreshSignal = 0 }) => {
     const newPage = newPageOneBased - 1;
     if (newPage >= 0 && newPage < totalPages && newPage !== page && !loading) {
       setPage(newPage);
-      fetchRooms(newPage);
     }
   };
 
   return (
     <>
+      {/* Thanh search và filter */}
+      <div style={{ marginBottom: 32, display: 'flex', gap: 16, alignItems: 'center',justifyContent: 'center', flexWrap: 'wrap', }}>
+        <Input.Search
+          allowClear
+          placeholder="Tìm phòng theo tên..."
+          value={searchValue}
+          onChange={e => setSearchValue(e.target.value)}
+          onSearch={handleSearch}
+          style={{ maxWidth: 300 }}
+        />
+        <Radio.Group
+          value={filterAccess}
+          onChange={e => handleFilterChange(e.target.value)}
+        >
+          <Radio.Button value="all">Tất cả</Radio.Button>
+          <Radio.Button value="public">Công khai</Radio.Button>
+          <Radio.Button value="private">Riêng tư</Radio.Button>
+        </Radio.Group>
+      </div>
       <Row gutter={[32, 32]}>
         {loading ? (
           <div style={{ width: '100%', textAlign: 'center', padding: 48 }}>
             <Spin size="large" />
           </div>
-        ) : rooms.length === 0 ? (
+        ) : filteredRooms.length === 0 ? (
           <div style={{ width: '100%', textAlign: 'center', padding: 48 }}>Chưa có phòng nào.</div>
         ) : (
-          rooms.map((r) => (
+          filteredRooms.slice(page * size, page * size + size).map((r) => (
             <Col xs={24} sm={12} md={8} key={r.roomID || r.id || r.roomId}>
               <Card
                 hoverable

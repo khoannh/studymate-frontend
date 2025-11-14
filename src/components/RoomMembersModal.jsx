@@ -8,6 +8,7 @@ import {
   Typography,
   Space,
   message,
+  Popconfirm,
 } from "antd";
 import {
   UsergroupAddOutlined,
@@ -65,38 +66,31 @@ const RoomMembersModal = ({ show, onHide, roomId, isOwner, currentUser }) => {
     if (newPage >= 0 && newPage < totalPages) fetchMembers(newPage);
   };
 
-  // === 🧨 KICK THÀNH VIÊN ===
   const handleKick = async (memberId, username) => {
-    Modal.confirm({
-      title: "Xác nhận kick thành viên",
-      icon: <ExclamationCircleOutlined />,
-      content: `Bạn có chắc muốn kick "${username}" khỏi phòng không?`,
-      okText: "Xác nhận",
-      cancelText: "Hủy",
-      okButtonProps: { danger: true },
-      onOk: async () => {
-        try {
-          const res = await kickMember(roomId, memberId);
-          if (res.code === 200) {
-            toast.showToast({
-              message: res.message || "Đã kick thành viên",
-              variant: "success",
-            });
-            fetchMembers(page);
-          } else {
-            toast.showToast({
-              message: res.message || "Kick thất bại",
-              variant: "warning",
-            });
-          }
-        } catch (err) {
-          toast.showToast({
-            message: "Lỗi khi kick thành viên",
-            variant: "danger",
-          });
-        }
-      },
-    });
+    try {
+      const res = await kickMember(roomId, memberId);
+
+      if (res.code === 200) {
+        toast.showToast({
+          message: res.message || "Đã kick thành viên",
+          variant: "success",
+        });
+        // Reload danh sách sau khi kick thành công
+        setTimeout(() => {
+          fetchMembers(page);
+        }, 500);
+      } else {
+        toast.showToast({
+          message: res.message || "Kick thất bại",
+          variant: "warning",
+        });
+      }
+    } catch (err) {
+      toast.showToast({
+        message: "Lỗi khi kick thành viên",
+        variant: "danger",
+      });
+    }
   };
 
   return (
@@ -164,12 +158,21 @@ const RoomMembersModal = ({ show, onHide, roomId, isOwner, currentUser }) => {
                     render: (_, m) =>
                       currentUser &&
                       m.username !== currentUser.username && (
-                        <Button
-                          type="text"
-                          danger
-                          icon={<DeleteOutlined style={{ fontSize: 18 }} />}
-                          onClick={() => handleKick(m.accountID, m.username)}
-                        />
+                        <Popconfirm
+                          title="Xác nhận kick thành viên"
+                          description={`Bạn có chắc muốn kick "${m.username}" khỏi phòng không?`}
+                          onConfirm={() => handleKick(m.accountID)}
+                          okText="Xác nhận"
+                          cancelText="Hủy"
+                          okButtonProps={{ danger: true }}
+                          icon={<ExclamationCircleOutlined style={{ color: "red" }} />}
+                        >
+                          <Button
+                            type="text"
+                            danger
+                            icon={<DeleteOutlined style={{ fontSize: 18 }} />}
+                          />
+                        </Popconfirm>
                       ),
                   },
                 ]

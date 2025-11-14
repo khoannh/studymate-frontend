@@ -113,6 +113,19 @@ const Header = () => {
         }
     }, [user, navigate, requireLogin]);
 
+    const handleBuyTokenClick = React.useCallback(() => {
+        const goToBuyToken = () => navigate('/pricing');
+        if (!user) {
+            navigate('/login');
+            return;
+        }
+        if (requireLogin && typeof requireLogin === 'function') {
+            requireLogin(goToBuyToken);
+        } else {
+            goToBuyToken();
+        }
+    }, [user, navigate, requireLogin]);
+
     // === Dropdown Menu ===
     const userMenuItems = useMemo(
         () => [
@@ -138,6 +151,7 @@ const Header = () => {
                         <Badge
                             count={coinCount}
                             showZero
+                            overflowCount={999999}
                             style={{
                                 backgroundColor: '#52c41a',
                                 boxShadow: '0 0 4px rgba(0,0,0,0.2)',
@@ -175,7 +189,8 @@ const Header = () => {
             {
                 key: 'pricing',
                 icon: <CreditCardOutlined />,
-                label: <Link to="/pricing">Mua gói</Link>,
+                label: 'Mua gói',
+                onClick: handleBuyTokenClick,
             },
             {
                 key: 'about',

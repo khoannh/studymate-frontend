@@ -6,7 +6,8 @@ const API_BASE = (typeof import.meta !== 'undefined' && import.meta.env && impor
 
 const api = axios.create({
   baseURL: API_BASE,
-  headers: { 'Content-Type': 'application/json' },
+  headers: { 'Content-Type': 'application/json'
+   },
   timeout: 15000,
 });
 
