@@ -1,6 +1,19 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { Layout, Menu, Button, Avatar, Space, Typography, Dropdown, Badge, Spin } from 'antd';
+import {
+    Layout,
+    Menu,
+    Button,
+    Avatar,
+    Space,
+    Typography,
+    Dropdown,
+    Badge,
+    Spin,
+    AutoComplete,
+    Input,
+} from 'antd';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+
 import {
     HomeOutlined,
     FileTextOutlined,
@@ -12,12 +25,13 @@ import {
     UserAddOutlined,
     DownOutlined,
     WalletOutlined,
+    SearchOutlined,
 } from '@ant-design/icons';
 import logoImage from '../assets/logo.png';
 import defaultAvatar from '../assets/default-avatar.svg';
 import '../styles/header.css';
 import { useAuth } from '../context/AuthContext';
-import { getCoin, getAvatarBlob } from '../services/account';
+import { getCoin, getAvatarBlob, searchAccountsByUsername } from '../services/account';
 
 const { Header: AntHeader } = Layout;
 const { Text } = Typography;
@@ -34,6 +48,11 @@ const Header = () => {
     const [loadingCoins, setLoadingCoins] = useState(false);
     const [imgSrc, setImgSrc] = useState(defaultAvatar);
     const [loadingAvatar, setLoadingAvatar] = useState(true);
+
+    // 🔍 Search user
+    const [searchValue, setSearchValue] = useState('');
+    const [searchOptions, setSearchOptions] = useState([]);
+    const [searchLoading, setSearchLoading] = useState(false);
 
     // 🧩 Fetch avatar thật từ backend
     const fetchAvatar = async () => {
@@ -97,7 +116,9 @@ const Header = () => {
         };
 
         fetchCoins();
-        return () => { mounted = false; };
+        return () => {
+            mounted = false;
+        };
     }, [user]);
 
     const handleMyRoomClick = React.useCallback(() => {
@@ -181,11 +202,6 @@ const Header = () => {
                 label: 'Phòng của tôi',
                 onClick: handleMyRoomClick,
             },
-            // {
-            //     key: 'documents',
-            //     icon: <FileTextOutlined />,
-            //     label: <Link to="/documents">Tài liệu</Link>,
-            // },
             {
                 key: 'pricing',
                 icon: <CreditCardOutlined />,
@@ -198,7 +214,7 @@ const Header = () => {
                 label: <Link to="/about">Về chúng tôi</Link>,
             },
         ],
-        [handleMyRoomClick]
+        [handleMyRoomClick, handleBuyTokenClick]
     );
 
     const getSelectedKey = () => {
@@ -209,6 +225,54 @@ const Header = () => {
         if (path === '/about') return ['about'];
         return [];
     };
+
+    // 🔍 handle search user
+    const handleSearchUser = async (value) => {
+        setSearchValue(value);
+
+        if (!value.trim()) {
+            setSearchOptions([]);
+            return;
+        }
+
+        try {
+            setSearchLoading(true);
+            const accounts = await searchAccountsByUsername(value, 0, 50);
+
+            const options = accounts.map((acc) => ({
+                value: acc.username,
+                label: (
+                    <div className="user-search-option">
+                        <Avatar
+                            size={24}
+                            src={defaultAvatar}
+                            icon={<UserOutlined />}
+                        />
+                        <span className="user-search-name">
+                            {acc.username}
+                            {acc.email ? ` (${acc.email})` : ''}
+                        </span>
+                    </div>
+                ),
+            }));
+
+            setSearchOptions(options);
+        } catch (e) {
+            console.error('Error searching users:', e);
+            setSearchOptions([]);
+        } finally {
+            setSearchLoading(false);
+        }
+    };
+
+    // ⬇️ ⬇️ ĐỔI CHỖ NÀY NÈ ⬇️ ⬇️
+    const handleSelectUser = (username) => {
+        // Mở trang public profile của user đó
+        navigate(`/users/${encodeURIComponent(username)}`);
+        setSearchValue('');
+        setSearchOptions([]);
+    };
+    // ⬆️ ⬆️ ĐỔI XONG RỒI ⬆️ ⬆️
 
     return (
         <AntHeader className="studymate-header">
@@ -225,6 +289,27 @@ const Header = () => {
                     selectedKeys={getSelectedKey()}
                     items={menuItems}
                 />
+
+                {/* 🔍 User Search */}
+                <div className="header-user-search">
+                    <AutoComplete
+                        value={searchValue}
+                        options={searchOptions}
+                        onSearch={handleSearchUser}
+                        onSelect={handleSelectUser}
+                        notFoundContent={
+                            searchLoading ? <Spin size="small" /> : 'Không tìm thấy người dùng'
+                        }
+                        dropdownMatchSelectWidth={320}
+                    >
+                        <Input
+                            allowClear
+                            size="large"
+                            placeholder="Tìm kiếm người dùng..."
+                            prefix={<SearchOutlined />}
+                        />
+                    </AutoComplete>
+                </div>
 
                 {/* Right Section */}
                 <div className="header-actions">
@@ -253,6 +338,7 @@ const Header = () => {
                                 menu={{ items: userMenuItems }}
                                 trigger={['click']}
                                 placement="bottomRight"
+                                overlayClassName="user-dropdown"
                                 getPopupContainer={(triggerNode) => triggerNode.parentElement}
                             >
                                 <div

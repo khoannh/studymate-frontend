@@ -3,14 +3,20 @@ import { Card, Button, Form, Spinner, Image } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import "../styles/account.css";
 import defaultAvatar from "../assets/default-avatar.svg";
-import { getAccountInfo, updateAvatar, getAvatarBlob } from "../services/account";
-import Header from "../components/Header"; // ✅ Thêm dòng này
+import {
+    getAccountInfo,
+    updateAvatar,
+    getAvatarBlob,
+    getCurrentTrustScore,
+} from "../services/account";
+import Header from "../components/Header";
 
 const AccountPage = () => {
     const [account, setAccount] = useState(null);
     const [imgSrc, setImgSrc] = useState(defaultAvatar);
     const [loading, setLoading] = useState(true);
     const [uploading, setUploading] = useState(false);
+    const [trustScore, setTrustScore] = useState(null);
     const navigate = useNavigate();
 
     const fetchAccount = async () => {
@@ -20,7 +26,7 @@ const AccountPage = () => {
                 setAccount(resp.result);
             }
         } catch (err) {
-            console.error("Error fetching account:", err);
+            console.error("Lỗi khi tải thông tin tài khoản:", err);
         } finally {
             setLoading(false);
         }
@@ -36,14 +42,31 @@ const AccountPage = () => {
                 setImgSrc(defaultAvatar);
             }
         } catch (err) {
-            console.error("Error fetching avatar:", err);
+            console.error("Lỗi khi tải ảnh đại diện:", err);
             setImgSrc(defaultAvatar);
+        }
+    };
+
+    const fetchTrustScore = async () => {
+        try {
+            const resp = await getCurrentTrustScore();
+            console.log("trust-score resp:", resp);
+            if (resp && (resp.code === 200 || resp.code === 0)) {
+                // { code, message, result: { accountId, trustScore } }
+                setTrustScore(resp.result?.trustScore ?? null);
+            } else {
+                setTrustScore(null);
+            }
+        } catch (err) {
+            console.error("Lỗi khi tải trust score:", err);
+            setTrustScore(null);
         }
     };
 
     useEffect(() => {
         fetchAccount();
         fetchAvatar();
+        fetchTrustScore();
     }, []);
 
     const handleAvatarUpload = async (e) => {
@@ -56,7 +79,7 @@ const AccountPage = () => {
                 await fetchAvatar();
             }
         } catch (err) {
-            console.error("Error uploading avatar:", err);
+            console.error("Lỗi khi cập nhật avatar:", err);
         } finally {
             setUploading(false);
         }
@@ -64,16 +87,19 @@ const AccountPage = () => {
 
     if (loading) {
         return (
-            <div className="account-loading text-center py-5">
-                <Spinner animation="border" />
-                <p>Loading account information...</p>
-            </div>
+            <>
+                <Header />
+                <div className="account-loading text-center py-5">
+                    <Spinner animation="border" />
+                    <p>Đang tải thông tin tài khoản...</p>
+                </div>
+            </>
         );
     }
 
     return (
         <>
-            <Header /> {/* ✅ Gắn header vào đây */}
+            <Header />
             <div className="account-page">
                 <div className="container py-4">
                     <Card className="account-card shadow">
@@ -85,7 +111,7 @@ const AccountPage = () => {
                                         roundedCircle
                                         width={130}
                                         height={130}
-                                        alt="Avatar"
+                                        alt="Ảnh đại diện"
                                         className={`border ${uploading ? "opacity-50" : ""}`}
                                         onError={() => setImgSrc(defaultAvatar)}
                                     />
@@ -100,7 +126,7 @@ const AccountPage = () => {
                                     htmlFor="avatar-upload"
                                     className="btn btn-sm btn-outline-primary change-avatar-btn mt-2"
                                 >
-                                    {uploading ? "Uploading..." : "Đổi ảnh"}
+                                    {uploading ? "Đang tải..." : "Đổi ảnh"}
                                 </Form.Label>
                                 <Form.Control
                                     type="file"
@@ -112,10 +138,12 @@ const AccountPage = () => {
                             </div>
 
                             <div className="text-center text-md-start">
-                                <h4 className="account-name">{account?.fullName || account?.username}</h4>
+                                <h4 className="account-name">
+                                    {account?.fullName || account?.username}
+                                </h4>
                                 <p className="text-muted mb-1">{account?.email}</p>
                                 <span className="badge bg-gradient-primary px-3 py-2">
-                                    💰 Coins: {account?.coin ?? "—"}
+                                    💰 Số coin: {account?.coin ?? "—"}
                                 </span>
                             </div>
                         </div>
@@ -123,29 +151,43 @@ const AccountPage = () => {
                         <hr />
 
                         <div className="account-details">
-                            <h5 className="detail-title">Detail information</h5>
-                            <p><strong>Account name:</strong> {account?.username}</p>
-                            <p><strong>Email:</strong> {account?.email}</p>
-                            <p><strong>Role:</strong> {account?.role}</p>
+                            <h5 className="detail-title">Thông tin chi tiết</h5>
                             <p>
-                                <strong>Status:</strong>{" "}
-                                {account?.isActive ? (
-                                    <span className="text-success fw-bold">Active</span>
-                                ) : (
-                                    <span className="text-danger fw-bold">Banned</span>
-                                )}
+                                <strong>Tên tài khoản:</strong> {account?.username}
+                            </p>
+                            <p>
+                                <strong>Email:</strong> {account?.email}
+                            </p>
+                            <p>
+                                <strong>Vai trò:</strong> {account?.role}
+                            </p>
+                            <p>
+                                <strong>Điểm tin cậy (trust score):</strong>{" "}
+                                {trustScore ?? "—"}
                             </p>
                         </div>
 
                         <div className="d-flex justify-content-end mt-4 gap-2">
-                            <Button variant="outline-primary" onClick={() => navigate("/update-account")} className="btn-action">
-                                <i className="bi bi-pencil-square me-1"></i> Update account
+                            <Button
+                                variant="outline-primary"
+                                onClick={() => navigate("/update-account")}
+                                className="btn-action"
+                            >
+                                <i className="bi bi-pencil-square me-1"></i> Cập nhật tài khoản
                             </Button>
-                            <Button variant="outline-danger" onClick={() => navigate("/renew-password")} className="btn-action">
-                                <i className="bi bi-key-fill me-1"></i> Renew password
+                            <Button
+                                variant="outline-danger"
+                                onClick={() => navigate("/renew-password")}
+                                className="btn-action"
+                            >
+                                <i className="bi bi-key-fill me-1"></i> Đổi mật khẩu
                             </Button>
-                            <Button variant="secondary" onClick={() => navigate(-1)} className="btn-back">
-                                ⬅️ Back
+                            <Button
+                                variant="secondary"
+                                onClick={() => navigate(-1)}
+                                className="btn-back"
+                            >
+                                ⬅️ Quay lại
                             </Button>
                         </div>
                     </Card>

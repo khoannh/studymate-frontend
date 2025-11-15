@@ -154,3 +154,71 @@ export async function unbanAccount(username, bearerToken) {
         return { code: -1, message: "Unban account failed", result: null };
     }
 }
+export async function searchAccountsByUsername(keyword, page = 0, size = 50, bearerToken) {
+    if (!keyword?.trim()) {
+        return [];
+    }
+    try {
+        const headers = buildHeaders(bearerToken);
+        const res = await axios.get(`${API_BASE}/account-management/account`, {
+            headers,
+            params: { page, size },
+        });
+
+        const data = res.data;
+        const accounts = data?.result?.content || [];
+
+        const lower = keyword.toLowerCase();
+        return accounts.filter(acc =>
+            acc.username?.toLowerCase().includes(lower)
+        );
+    } catch (err) {
+        console.error("Error in searchAccountsByUsername:", err);
+        return [];
+    }
+}
+export async function getPublicProfile(username, bearerToken) {
+    try {
+        const headers = buildHeaders(bearerToken);
+        const res = await axios.get(
+            `${API_BASE}/account-management/accounts/profile/${username}`,
+            { headers }
+        );
+        return res.data;
+    } catch (err) {
+        console.error("Error getPublicProfile:", err);
+        return err.response?.data || null;
+    }
+}
+
+export async function getUserAvatarBlob(username, bearerToken) {
+    try {
+        const headers = buildHeaders(bearerToken);
+        const res = await axios.get(
+            `${API_BASE}/account-management/accounts/${username}/avatar`,
+            { headers, responseType: "blob" }
+        );
+        return res.data;
+    } catch (err) {
+        console.warn("Không có avatar:", err);
+        return null;
+    }
+}
+// ⭐ Lấy điểm tin cậy (trustScore) hiện tại của user
+export async function getCurrentTrustScore(bearerToken) {
+    try {
+        const headers = buildHeaders(bearerToken);
+
+        // ✅ Dùng đúng path giống Swagger: /api/v1/accounts/current/trust-score
+        const res = await axios.get(
+            `${API_BASE}/api/v1/accounts/current/trust-score`,
+            { headers }
+        );
+
+        return res.data; // { code, message, result: { accountId, trustScore } }
+    } catch (err) {
+        console.error("Error getCurrentTrustScore:", err);
+        if (err.response?.data) return err.response.data;
+        return { code: -1, message: "Get trust score failed", result: null };
+    }
+}
