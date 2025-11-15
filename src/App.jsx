@@ -23,6 +23,7 @@ import Quiz from "./pages/Quiz.jsx";
 import AdminDashboardPage from "./pages/AdminDashboardPage.jsx";
 import PaymentSuccess from "./pages/PaymentSuccess.jsx";
 import PaymentCancel from "./pages/PaymentCancel.jsx";
+import UserProfilePage from "./pages/UserProfilePage.jsx";
 // Component Placeholder cho các trang chưa xây dựng (Tạm thời)
 const Placeholder = ({ title }) => (
     <div style={{ backgroundColor: '#f0f8ff', minHeight: '100vh', padding: '100px', textAlign: 'center' }}>
@@ -81,6 +82,7 @@ const App = () => {
           <Route path="/admin/reports" element={<ReportManagementPage />} />
           <Route path="/admin/users" element={<UserManagementPage />} />
           <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+          <Route path="/users/:username" element={<UserProfilePage />} />
         {/* 404 - Not Found */}
         <Route path="*" element={<Placeholder title="404 - Trang không tồn tại" />} />
 
