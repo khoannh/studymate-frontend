@@ -1,10 +1,9 @@
 import axios from 'axios';
 
-if (typeof import.meta === 'undefined' || !import.meta.env || !import.meta.env.VITE_API_BASE_URL) {
-  throw new Error('VITE_API_BASE_URL is not defined. Please set it in your .env.local or environment.');
-}
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL;
+// Use Vite env variable if provided, otherwise default to /api proxy
+const API_BASE = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL)
+  ? import.meta.env.VITE_API_BASE_URL
+  : '/api'; // fallback proxy
 
 /**
  * register - call backend /register endpoint

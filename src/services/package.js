@@ -1,6 +1,9 @@
 import axios from "axios";
 
-const BASE_URL = "http://localhost:8080/api/packages"; // backend URL cố định
+const API_BASE = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL)
+  ? import.meta.env.VITE_API_BASE_URL
+  : '/api'; // fallback proxy
+const BASE_URL = `${API_BASE}/api/packages`;
 
 export async function getAllPackages() {
     try {

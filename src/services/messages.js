@@ -1,6 +1,8 @@
 import axios from 'axios';
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+const API_BASE = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL)
+  ? import.meta.env.VITE_API_BASE_URL
+  : '/api'; // fallback proxy
 
 // 📨 Lấy danh sách tin nhắn của 1 room với phân trang
 export const getMessagesByRoom = async (roomId, page = 0, size = 10) => {
