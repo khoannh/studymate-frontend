@@ -97,8 +97,8 @@ const RoomScheduleModal = ({ show, onHide, roomId }) => {
 
         // ✅ MỚI: .format("YYYY-MM-DDTHH:mm:ss")
         // -> Gửi: "2025-11-19T22:55:00" (Đúng chuẩn ISO Local mà Spring Boot mặc định hỗ trợ)
-        startTime: values.time[0].format("YYYY-MM-DDTHH:mm:ss"),
-        endTime: values.time[1].format("YYYY-MM-DDTHH:mm:ss"),
+        startTime: values.timeStart.format("YYYY-MM-DDTHH:mm:ss"),
+        endTime: values.timeEnd.format("YYYY-MM-DDTHH:mm:ss"),
       };
       const res = await createSchedule(roomId, payload);
 
@@ -195,24 +195,35 @@ const RoomScheduleModal = ({ show, onHide, roomId }) => {
               />
             </Form.Item>
 
-            <Form.Item
-              label="Thời gian học"
-              required
-              style={{ marginBottom: 16 }}
-            >
-              <Space size="large"> {/* 👈 tạo khoảng cách giữa 2 ô */}
-                <DatePicker
-                  placeholder="Start date"
-                  showTime
-                  format="DD/MM/YYYY HH:mm"
-                  style={{ width: 220 }}
-                />
-                <DatePicker
-                  placeholder="End date"
-                  showTime
-                  format="DD/MM/YYYY HH:mm"
-                  style={{ width: 220 }}
-                />
+            <Form.Item label="Thời gian học" required style={{ marginBottom: 0 }}>
+              <Space size="large" align="baseline">
+
+                {/* Ô Bắt đầu: Đặt tên là timeStart */}
+                <Form.Item
+                  name="timeStart"
+                  rules={[{ required: true, message: "Chọn giờ bắt đầu" }]}
+                >
+                  <DatePicker
+                    placeholder="Start date"
+                    showTime
+                    format="DD/MM/YYYY HH:mm"
+                    style={{ width: 220 }}
+                  />
+                </Form.Item>
+
+                {/* Ô Kết thúc: Đặt tên là timeEnd */}
+                <Form.Item
+                  name="timeEnd"
+                  rules={[{ required: true, message: "Chọn giờ kết thúc" }]}
+                >
+                  <DatePicker
+                    placeholder="End date"
+                    showTime
+                    format="DD/MM/YYYY HH:mm"
+                    style={{ width: 220 }}
+                  />
+                </Form.Item>
+
               </Space>
             </Form.Item>
 
