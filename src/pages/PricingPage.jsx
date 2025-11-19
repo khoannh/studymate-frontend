@@ -12,7 +12,15 @@ import {
 } from "react-bootstrap";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaGem, FaRocket, FaCoins } from "react-icons/fa";
-import { FiExternalLink, FiCopy, FiZap, FiShield, FiClock } from "react-icons/fi";
+import { 
+    FiExternalLink, 
+    FiCopy, 
+    FiZap, 
+    FiShield, 
+    FiClock, 
+    FiUserPlus, // Icon Tham gia nhóm
+    FiPlusSquare // Icon Tạo nhóm
+} from "react-icons/fi";
 import { getAllPackages } from "../services/package";
 import { createPaymentLink } from "../services/payment";
 import { getAccountInfo } from "../services/account";
@@ -34,9 +42,13 @@ const PricingPage = () => {
     const [accountLoading, setAccountLoading] = useState(false);
     const [copied, setCopied] = useState(false);
 
+    // 🔹 STATE MỚI: Lưu số dư ban đầu để so sánh
+    const [initialCoin, setInitialCoin] = useState(0);
+
     const { user, requireLogin } = useAuth() || {};
     const navigate = useNavigate();
 
+    // 1. Load danh sách gói
     useEffect(() => {
         async function fetchPackages() {
             try {
@@ -57,6 +69,7 @@ const PricingPage = () => {
         fetchPackages();
     }, []);
 
+    // 2. Load thông tin tài khoản
     const loadAccountInfo = useCallback(async () => {
         if (!user) {
             setAccountInfo(null);
@@ -81,6 +94,33 @@ const PricingPage = () => {
         loadAccountInfo();
     }, [loadAccountInfo]);
 
+    // 🔹 LOGIC POLLING KIỂM TRA THANH TOÁN
+    useEffect(() => {
+        let intervalId;
+        if (showCheckout && paymentData?.orderCode) {
+            console.log("🔄 Đang chờ thanh toán... (Số dư gốc: " + initialCoin + ")");
+            intervalId = setInterval(async () => {
+                try {
+                    const resp = await getAccountInfo();
+                    if (resp && resp.result) {
+                        const currentCoin = resp.result.coin || 0;
+                        if (currentCoin > initialCoin) {
+                            console.log("✅ Thanh toán thành công! Đang chuyển hướng...");
+                            clearInterval(intervalId);
+                            const successUrl = `/payment-success?orderCode=${paymentData.orderCode}&amount=${paymentData.amount}`;
+                            navigate(successUrl);
+                        }
+                    }
+                } catch (err) {
+                    console.error("Lỗi check trạng thái:", err);
+                }
+            }, 3000);
+        }
+        return () => {
+            if (intervalId) clearInterval(intervalId);
+        };
+    }, [showCheckout, paymentData, initialCoin, navigate]);
+
     const heroTags = useMemo(
         () => ["#StudyMateBoost", "#TokenTopUp", "#AlwaysLearning"],
         []
@@ -98,6 +138,7 @@ const PricingPage = () => {
         if (!accountInfo && !accountLoading) {
             loadAccountInfo();
         }
+        setInitialCoin(accountInfo?.coin || 0);
         setSelectedPackage(pkg);
         setPaymentData(null);
         setLinkError("");
@@ -119,16 +160,11 @@ const PricingPage = () => {
             setLinkError("Không tìm thấy mã tài khoản của bạn, hãy đăng nhập lại nhé!");
             return;
         }
-
         setCreatingLink(true);
         setLinkError("");
         try {
-            // Đảm bảo returnUrl đúng - dùng window.location.origin để lấy domain hiện tại
             const returnUrl = `${window.location.origin}/payment-success`;
             const cancelUrl = `${window.location.origin}/payment-cancel`;
-            
-            console.log("Creating payment link with URLs:", { returnUrl, cancelUrl });
-            
             const payload = {
                 packageID: selectedPackage.id,
                 accountID: accountInfo.accountID,
@@ -136,7 +172,6 @@ const PricingPage = () => {
                 cancelUrl,
             };
             const resp = await createPaymentLink(payload);
-            console.log("Payment link created:", resp);
             setPaymentData(resp);
         } catch (err) {
             const message =
@@ -149,8 +184,7 @@ const PricingPage = () => {
 
     const handleOpenCheckout = () => {
         if (paymentData?.checkoutUrl) {
-            // Mở trang thanh toán riêng, hệ thống sẽ tự động chuyển về returnUrl sau khi hoàn tất
-            window.open(paymentData.checkoutUrl, "_blank", "noopener,noreferrer");
+            window.location.href = paymentData.checkoutUrl;
         }
     };
 
@@ -231,6 +265,52 @@ const PricingPage = () => {
 
             <div className="pricing-wrapper">
                 <Container className="py-5 pricing-page">
+                    
+                    {/* --- PHẦN BẢNG GIÁ DỊCH VỤ MỚI --- */}
+                    <motion.div 
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5 }}
+                        className="mb-5"
+                    >
+                        <div className="text-center mb-4">
+                            <h5 className="fw-bold text-uppercase text-muted small ls-1">Chi phí sử dụng Token</h5>
+                        </div>
+                        <Row className="justify-content-center g-3">
+                            <Col xs={12} md={5} lg={4}>
+                                <div className="d-flex align-items-center bg-white rounded-4 p-3 shadow-sm border-0 h-100">
+                                    <div className="d-flex align-items-center justify-content-center bg-light rounded-circle" style={{ width: 50, height: 50, minWidth: 50 }}>
+                                        <FiUserPlus size={24} className="text-primary" />
+                                    </div>
+                                    <div className="ms-3 flex-grow-1">
+                                        <h6 className="fw-bold mb-1 text-dark">Tham gia nhóm</h6>
+                                        <small className="text-muted">Tham gia phòng học có sẵn</small>
+                                    </div>
+                                    <div className="text-end">
+                                        <h4 className="fw-bold text-primary mb-0">5</h4>
+                                        <small className="text-uppercase fw-bold text-muted" style={{fontSize: '10px'}}>Token</small>
+                                    </div>
+                                </div>
+                            </Col>
+                            <Col xs={12} md={5} lg={4}>
+                                <div className="d-flex align-items-center bg-white rounded-4 p-3 shadow-sm border-0 h-100">
+                                    <div className="d-flex align-items-center justify-content-center bg-light rounded-circle" style={{ width: 50, height: 50, minWidth: 50 }}>
+                                        <FiPlusSquare size={24} className="text-success" />
+                                    </div>
+                                    <div className="ms-3 flex-grow-1">
+                                        <h6 className="fw-bold mb-1 text-dark">Tạo nhóm mới</h6>
+                                        <small className="text-muted">Làm chủ phòng học riêng</small>
+                                    </div>
+                                    <div className="text-end">
+                                        <h4 className="fw-bold text-success mb-0">10</h4>
+                                        <small className="text-uppercase fw-bold text-muted" style={{fontSize: '10px'}}>Token</small>
+                                    </div>
+                                </div>
+                            </Col>
+                        </Row>
+                    </motion.div>
+                    {/* --------------------------------- */}
+
                     <h2 className="text-center mb-4 fw-bold text-gradient">Các gói Token</h2>
 
                     {loading ? (
@@ -245,51 +325,51 @@ const PricingPage = () => {
                                 const isFreePackage = Number(pkg?.price) === 0;
                                 return (
                                     <Col key={pkg.id} xs={12} md={6} lg={4}>
-                                    <motion.div
-                                        className="pricing-card-wrapper"
-                                        initial={{ opacity: 0, y: 40 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        transition={{ duration: 0.4, delay: index * 0.08 }}
-                                        whileHover={{ y: -10, rotate: index % 2 === 0 ? -1 : 1 }}
-                                    >
-                                        <Card className="package-card text-center border-0">
-                                            <div className="package-icon mx-auto">
-                                                {index % 3 === 0 ? (
-                                                    <FaGem />
-                                                ) : index % 3 === 1 ? (
-                                                    <FaRocket />
-                                                ) : (
-                                                    <FaCoins />
-                                                )}
-                                            </div>
+                                        <motion.div
+                                            className="pricing-card-wrapper"
+                                            initial={{ opacity: 0, y: 40 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            transition={{ duration: 0.4, delay: index * 0.08 }}
+                                            whileHover={{ y: -10, rotate: index % 2 === 0 ? -1 : 1 }}
+                                        >
+                                            <Card className="package-card text-center border-0">
+                                                <div className="package-icon mx-auto">
+                                                    {index % 3 === 0 ? (
+                                                        <FaGem />
+                                                    ) : index % 3 === 1 ? (
+                                                        <FaRocket />
+                                                    ) : (
+                                                        <FaCoins />
+                                                    )}
+                                                </div>
 
-                                            <Card.Title className="fw-bold mt-3 text-primary">
-                                                {pkg.name}
-                                            </Card.Title>
-                                            <Card.Text className="small text-muted">
-                                                {pkg.description || "Gói token cực tiện cho mọi học trình."}
-                                            </Card.Text>
+                                                <Card.Title className="fw-bold mt-3 text-primary">
+                                                    {pkg.name}
+                                                </Card.Title>
+                                                <Card.Text className="small text-muted">
+                                                    {pkg.description || "Gói token cực tiện cho mọi học trình."}
+                                                </Card.Text>
 
-                                            <h3 className="fw-bold text-success mt-3">
-                                                {pkg.price?.toLocaleString("vi-VN")} VND
-                                            </h3>
+                                                <h3 className="fw-bold text-success mt-3">
+                                                    {pkg.price?.toLocaleString("vi-VN")} VND
+                                                </h3>
 
-                                            <div className="token-pill mb-3">
-                                                <Badge bg="light" text="dark">
-                                                    {pkg.tokenAmount?.toLocaleString("vi-VN")} token
-                                                </Badge>
-                                            </div>
+                                                <div className="token-pill mb-3">
+                                                    <Badge bg="light" text="dark">
+                                                        {pkg.tokenAmount?.toLocaleString("vi-VN")} token
+                                                    </Badge>
+                                                </div>
 
-                                            <Button
-                                                className="mt-2 w-100 rounded-pill buy-btn"
-                                                onClick={() => handleBuyNow(pkg)}
-                                                disabled={isFreePackage}
-                                            >
-                                                {isFreePackage ? "Đã miễn phí" : "Mua ngay"}
-                                            </Button>
-                                        </Card>
-                                    </motion.div>
-                                </Col>
+                                                <Button
+                                                    className="mt-2 w-100 rounded-pill buy-btn"
+                                                    onClick={() => handleBuyNow(pkg)}
+                                                    disabled={isFreePackage}
+                                                >
+                                                    {isFreePackage ? "Đã miễn phí" : "Mua ngay"}
+                                                </Button>
+                                            </Card>
+                                        </motion.div>
+                                    </Col>
                                 );
                             })}
                         </Row>
@@ -368,15 +448,18 @@ const PricingPage = () => {
                                                 <p>QR chưa sẵn sàng, bạn mở link thanh toán nhé!</p>
                                             </div>
                                         )}
+                                        <div className="d-flex align-items-center justify-content-center mt-2 text-primary">
+                                            <Spinner animation="border" size="sm" className="me-2" />
+                                            <small>Đang chờ xác nhận thanh toán...</small>
+                                        </div>
                                         <p className="qr-hint">
-                                            Quét mã bằng mobile banking hoặc chọn “Thanh toán ngay”
-                                            để mở trang thanh toán.
+                                            Quét mã bằng mobile banking. Hệ thống sẽ tự động chuyển trang khi nhận được tiền.
                                         </p>
                                     </div>
                                     <div className="cta-buttons">
                                         <Button className="btn-gradient" onClick={handleOpenCheckout}>
                                             <FiExternalLink className="me-2" />
-                                            Thanh toán ngay
+                                            Thanh toán tại PayOS
                                         </Button>
                                         <Button
                                             variant="outline-light"
@@ -388,12 +471,7 @@ const PricingPage = () => {
                                         </Button>
                                     </div>
                                     <Alert variant="info" className="mt-3 payment-note">
-                                        <strong>💡 Lưu ý:</strong> Sau khi thanh toán thành công, hệ thống sẽ tự động chuyển bạn về trang xác nhận. 
-                                        Nếu không thấy trang tự động chuyển, bạn có thể{" "}
-                                        <a href="/payment-success" target="_blank" rel="noopener noreferrer">
-                                            click vào đây
-                                        </a>{" "}
-                                        để kiểm tra trạng thái thanh toán.
+                                        <strong>💡 Lưu ý:</strong> Nếu bạn đã chuyển khoản nhưng trang chưa tự động chuyển, hãy thử tải lại trang web nhé.
                                     </Alert>
                                     <div className="payment-bank-info mt-4">
                                         <div className="info-row">
