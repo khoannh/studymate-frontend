@@ -26,7 +26,7 @@ import { getDocumentsByRoom, deleteDocument } from "../services/document";
 import { useToast } from "../context/ToastContext";
 import RoomDocumentUploadModal from "./RoomDocumentUploadModal";
 import RoomDocumentEditModal from "./RoomDocumentEditModal";
-import "../styles/RoomDocumentModal.css";
+import "../styles/roomdocumentmodal.css";
 
 const { Title, Text } = Typography;
 
