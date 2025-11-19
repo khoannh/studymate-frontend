@@ -16,8 +16,14 @@ const api = axios.create({
 api.interceptors.request.use(
   (config) => {
     try {
-      const token = localStorage.getItem('token') || localStorage.getItem('accessToken') || sessionStorage.getItem('accessToken');
-      if (token) {
+      const token = localStorage.getItem('token') || localStorage.getItem('accessToken');
+      
+      // LOGIC SỬA LỖI:
+      // Chỉ gắn token nếu có token VÀ đường dẫn KHÔNG PHẢI là login/register
+      // (Tránh trường hợp gửi token rác khi đang cố đăng nhập lại)
+      const isPublicEndpoint = config.url?.includes('/login') || config.url?.includes('/register');
+      
+      if (token && !isPublicEndpoint) {
         config.headers = config.headers || {};
         config.headers.Authorization = `Bearer ${token}`;
       }
