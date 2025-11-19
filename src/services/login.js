@@ -1,12 +1,13 @@
 // login.js
 // Small wrapper around the backend /login endpoint.
-// Uses Vite env variable VITE_API_BASE_URL if provided, otherwise falls back to /api proxy
+// Uses Vite env variable VITE_API_BASE_URL if provided, otherwise falls back to localhost:8080
 
 import axios from 'axios';
-import { getApiBase } from '../utils/apiConfig';
 
-// Use Vite env variable if provided, otherwise default to /api proxy
-const API_BASE = getApiBase();
+// Use Vite env variable if provided, otherwise default to localhost:8080
+const API_BASE = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL)
+  ? import.meta.env.VITE_API_BASE_URL
+  : 'http://localhost:8080';
 
 /**
  * login - call backend /login endpoint using axios

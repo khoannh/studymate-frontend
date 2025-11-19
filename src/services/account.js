@@ -1,7 +1,6 @@
 import axios from "axios";
-import { getApiBase } from '../utils/apiConfig';
 
-const API_BASE = getApiBase();
+const API_BASE = import.meta.env.VITE_API_BASE_URL;
 console.log("Link API hien tai la:", API_BASE);
 
 function getToken() {
