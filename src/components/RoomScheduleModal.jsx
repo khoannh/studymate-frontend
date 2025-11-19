@@ -90,8 +90,15 @@ const RoomScheduleModal = ({ show, onHide, roomId }) => {
         title: values.title,
         description: values.description,
         meetingLink: values.meetingLink,
-        startTime: values.time[0].toISOString(),
-        endTime: values.time[1].toISOString(),
+        // ------------------- SỬA Ở ĐÂY -------------------
+        // ❌ CŨ: .toISOString() -> Gửi giờ UTC (sai giờ) và có chữ Z (Backend không hiểu)
+        // startTime: values.time[0].toISOString(),
+        // endTime: values.time[1].toISOString(),
+
+        // ✅ MỚI: .format("YYYY-MM-DDTHH:mm:ss")
+        // -> Gửi: "2025-11-19T22:55:00" (Đúng chuẩn ISO Local mà Spring Boot mặc định hỗ trợ)
+        startTime: values.time[0].format("YYYY-MM-DDTHH:mm:ss"),
+        endTime: values.time[1].format("YYYY-MM-DDTHH:mm:ss"),
       };
       const res = await createSchedule(roomId, payload);
 
