@@ -1,5 +1,3 @@
-/* src/styles/header.css */
-
 /* ===== VARIABLES ===== */
 :root {
   --primary-color: #1677ff;
@@ -269,18 +267,24 @@
   transition: color 0.15s ease, transform 0.2s ease;
 }
 
-.user-profile:hover .dropdown-icon {
+/* CSS này của AntD Dropdown SẼ HOẠT ĐỘNG khi state JS thay đổi */
+.ant-dropdown-open .dropdown-icon {
+   transform: rotate(180deg);
+}
+/* .user-profile:hover .dropdown-icon {
   color: var(--primary-color);
   transform: rotate(180deg);
-}
+} */
 
-/* ===== USER DROPDOWN ===== */
+
+/* ===== USER DROPDOWN (CHỈ GIỮ LẠI STYLING) ===== */
 .user-dropdown .ant-dropdown-menu {
   min-width: 200px;
   padding: 8px;
   border-radius: 12px;
   box-shadow: var(--shadow-lg);
   background: var(--bg-white);
+  /* Xóa các hack animation/transition ở đây */
 }
 
 .user-dropdown .ant-dropdown-menu-item {
@@ -355,47 +359,9 @@
   }
 }
 
-/* ===== NO ANIMATION FOR DROPDOWN TO AVOID FLICKER ===== */
-.user-dropdown {
-  animation: none !important;
-  z-index: 1050 !important;
-}
+/* ===== ĐÃ XÓA TOÀN BỘ KHỐI "NO ANIMATION..." HACK ===== */
+/* Các quy tắc CSS xung đột !important đã bị xóa */
 
-.user-dropdown .ant-dropdown-menu {
-  animation: none !important;
-  transition: none !important;
-}
-
-/* Ngăn dropdown bị giựt khi click */
-.ant-dropdown {
-  pointer-events: auto !important;
-}
-
-.ant-dropdown-hidden {
-  display: none !important;
-}
-
-/* Fix dropdown không mở lần đầu */
-.user-dropdown.ant-dropdown {
-  visibility: visible !important;
-  opacity: 1 !important;
-}
-
-/* Đảm bảo dropdown render ngay lập tức */
-.ant-dropdown-placement-bottomRight {
-  animation-duration: 0s !important;
-}
-
-/* Override Ant Design dropdown animations */
-.ant-dropdown-slide-up-enter,
-.ant-dropdown-slide-up-appear,
-.ant-dropdown-slide-up-leave {
-  animation-duration: 0s !important;
-}
-
-.ant-dropdown-show-arrow {
-  pointer-events: none;
-}
 
 /* ===== PERFORMANCE OPTIMIZATION ===== */
 /* Sử dụng GPU acceleration cho các element có animation */

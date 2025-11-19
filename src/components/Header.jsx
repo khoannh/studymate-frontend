@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import {
     Layout,
     Menu,
@@ -26,10 +26,14 @@ import {
     DownOutlined,
     WalletOutlined,
     SearchOutlined,
+    TeamOutlined,
+    BarChartOutlined,
 } from '@ant-design/icons';
+
 import logoImage from '../assets/logo.png';
 import defaultAvatar from '../assets/default-avatar.svg';
 import '../styles/header.css';
+
 import { useAuth } from '../context/AuthContext';
 import { getCoin, getAvatarBlob, searchAccountsByUsername } from '../services/account';
 
@@ -49,12 +53,16 @@ const Header = () => {
     const [imgSrc, setImgSrc] = useState(defaultAvatar);
     const [loadingAvatar, setLoadingAvatar] = useState(true);
 
-    // 🔍 Search user
+    // SEARCH
     const [searchValue, setSearchValue] = useState('');
     const [searchOptions, setSearchOptions] = useState([]);
     const [searchLoading, setSearchLoading] = useState(false);
 
-    // 🧩 Fetch avatar thật từ backend
+    // DROPDOWN STATE
+    const [dropdownOpen, setDropdownOpen] = useState(false);
+    // Đã xóa dropdownRef và triggerRef không cần thiết
+
+    // GET AVATAR
     const fetchAvatar = async () => {
         if (!user) {
             setImgSrc(defaultAvatar);
@@ -70,7 +78,7 @@ const Header = () => {
                 setImgSrc(defaultAvatar);
             }
         } catch (err) {
-            console.error('Error fetching avatar in Header:', err);
+            console.error(err);
             setImgSrc(defaultAvatar);
         } finally {
             setLoadingAvatar(false);
@@ -81,7 +89,9 @@ const Header = () => {
         fetchAvatar();
     }, [user]);
 
-    // 🪙 Fetch số coin
+    // ĐÃ XÓA useEffect xử lý handleClickOutside (vì antd Dropdown tự xử lý)
+
+    // GET COIN
     useEffect(() => {
         let mounted = true;
         if (!user) {
@@ -108,9 +118,8 @@ const Header = () => {
                 ) {
                     setCoinCount(Number(resp.result.coin) || 0);
                 }
-            } catch {
-                // ignore
-            } finally {
+            } catch { }
+            finally {
                 if (mounted) setLoadingCoins(false);
             }
         };
@@ -121,40 +130,54 @@ const Header = () => {
         };
     }, [user]);
 
-    const handleMyRoomClick = React.useCallback(() => {
-        const goToRoom = () => navigate('/room');
-        if (!user) {
-            navigate('/login');
-            return;
-        }
-        if (requireLogin && typeof requireLogin === 'function') {
-            requireLogin(goToRoom);
-        } else {
-            goToRoom();
-        }
-    }, [user, navigate, requireLogin]);
+    // CALLBACKS - Navigate và đóng dropdown
+    const safeNavigate = useCallback(
+        (path) => {
+            setDropdownOpen(false);
+            // Delay nhỏ để dropdown đóng mượt trước khi navigate
+            setTimeout(() => {
+                navigate(path);
+            }, 150);
+        },
+        [navigate]
+    );
 
-    const handleBuyTokenClick = React.useCallback(() => {
-        const goToBuyToken = () => navigate('/pricing');
-        if (!user) {
-            navigate('/login');
-            return;
-        }
-        if (requireLogin && typeof requireLogin === 'function') {
-            requireLogin(goToBuyToken);
-        } else {
-            goToBuyToken();
-        }
-    }, [user, navigate, requireLogin]);
+    const handleMyRoomClick = useCallback(() => {
+        const go = () => safeNavigate('/room');
+        if (!user) return safeNavigate('/login');
+        if (requireLogin) requireLogin(go);
+        else go();
+    }, [user, requireLogin, safeNavigate]);
 
-    // === Dropdown Menu ===
-    const userMenuItems = useMemo(
-        () => [
+    const handleBuyTokenClick = useCallback(() => {
+        const go = () => safeNavigate('/pricing');
+        if (!user) return safeNavigate('/login');
+        if (requireLogin) requireLogin(go);
+        else go();
+    }, [user, requireLogin, safeNavigate]);
+
+    const isAdmin = useMemo(() => {
+        if (!user || !user.role) return false;
+        if (Array.isArray(user.role)) return user.role.includes('ROLE_ADMIN');
+        if (typeof user.role === 'string') return user.role === 'ROLE_ADMIN';
+        return false;
+    }, [user]);
+
+    // USER MENU ITEMS
+    const userMenuItems = useMemo(() => {
+        const handleMenuClick = (path) => {
+            return () => {
+                setDropdownOpen(false);
+                safeNavigate(path);
+            };
+        };
+
+        const arr = [
             {
                 key: 'account',
                 icon: <UserOutlined />,
                 label: 'Tài khoản của tôi',
-                onClick: () => navigate('/account'),
+                onClick: handleMenuClick('/account'),
             },
             {
                 key: 'wallet',
@@ -180,27 +203,124 @@ const Header = () => {
                         />
                     </div>
                 ),
-                onClick: () => navigate('/pricing'),
+                onClick: handleMenuClick('/pricing'),
             },
-            { type: 'divider' },
-            {
-                key: 'logout',
-                icon: <LogoutOutlined />,
-                label: 'Đăng xuất',
-                danger: true,
-                onClick: () => logout?.(),
+        ];
+
+        if (isAdmin) {
+            arr.push(
+                { type: 'divider' },
+                {
+                    key: 'admin-users',
+                    icon: <TeamOutlined />,
+                    label: 'Quản lý người dùng',
+                    onClick: handleMenuClick('/admin/users'),
+                },
+                {
+                    key: 'admin-rooms',
+                    icon: <HomeOutlined />,
+                    label: 'Quản lý phòng',
+                    onClick: handleMenuClick('/admin/rooms'),
+                },
+                {
+                    key: 'admin-stats',
+                    icon: <BarChartOutlined />,
+                    label: 'Thống kê',
+                    onClick: handleMenuClick('/admin/dashboard'),
+                },
+                {
+                    key: 'admin-reports',
+                    icon: <FileTextOutlined />,
+                    label: 'Quản lý report báo cáo',
+                    onClick: handleMenuClick('/admin/reports'),
+                }
+            );
+        }
+
+        arr.push({ type: 'divider' });
+        arr.push({
+            key: 'logout',
+            icon: <LogoutOutlined />,
+            danger: true,
+            label: 'Đăng xuất',
+            onClick: () => {
+                setDropdownOpen(false);
+                logout?.();
             },
-        ],
-        [navigate, logout, coinCount]
+        });
+
+        return arr;
+    }, [safeNavigate, logout, isAdmin, coinCount]);
+
+    const dropdownMenuProps = useMemo(
+        () => ({
+            items: userMenuItems,
+        }),
+        [userMenuItems]
     );
 
+    // SEARCH
+    const handleSearchUser = async (value) => {
+        setSearchValue(value);
+
+        if (!value.trim()) return setSearchOptions([]);
+
+        try {
+            setSearchLoading(true);
+            const accounts = await searchAccountsByUsername(value, 0, 50);
+
+            const options = accounts.map((acc) => ({
+                value: acc.username,
+                label: (
+                    <div className="user-search-option">
+                        <Avatar size={24} src={defaultAvatar} />
+                        <span className="user-search-name">
+                            {acc.username}
+                            {acc.email ? ` (${acc.email})` : ''}
+                        </span>
+                    </div>
+                ),
+            }));
+
+            setSearchOptions(options);
+        } catch {
+            setSearchOptions([]);
+        } finally {
+            setSearchLoading(false);
+        }
+    };
+
+    const handleSelectUser = (username) => {
+        safeNavigate(`/users/${encodeURIComponent(username)}`);
+        setSearchValue('');
+        setSearchOptions([]);
+    };
+
+    // MENU ON HEADER
     const menuItems = useMemo(
         () => [
+            // {
+            //     key: 'home',
+            //     icon: <HomeOutlined />,
+            //     label: <Link to="/">Trang chủ</Link>,
+            // },
             {
                 key: 'myroom',
                 icon: <HomeOutlined />,
                 label: 'Phòng của tôi',
                 onClick: handleMyRoomClick,
+            },
+            {
+                key: 'report',
+                icon: <FileTextOutlined />,
+                label: 'Báo cáo',
+                onClick: () => {
+                    if (!user) {
+                        navigate('/login');
+                    } else {
+                        navigate('/create-report');
+                    }
+                },
             },
             {
                 key: 'pricing',
@@ -214,75 +334,26 @@ const Header = () => {
                 label: <Link to="/about">Về chúng tôi</Link>,
             },
         ],
-        [handleMyRoomClick, handleBuyTokenClick]
+        [handleMyRoomClick, handleBuyTokenClick, user, navigate] // Thêm user và navigate vào dependencies
     );
 
     const getSelectedKey = () => {
         const path = location.pathname;
+        if (path === '/') return ['home'];
         if (path === '/room') return ['myroom'];
-        if (path === '/documents') return ['documents'];
+        if (path === '/create-report') return ['report'];
         if (path === '/pricing') return ['pricing'];
         if (path === '/about') return ['about'];
         return [];
     };
 
-    // 🔍 handle search user
-    const handleSearchUser = async (value) => {
-        setSearchValue(value);
-
-        if (!value.trim()) {
-            setSearchOptions([]);
-            return;
-        }
-
-        try {
-            setSearchLoading(true);
-            const accounts = await searchAccountsByUsername(value, 0, 50);
-
-            const options = accounts.map((acc) => ({
-                value: acc.username,
-                label: (
-                    <div className="user-search-option">
-                        <Avatar
-                            size={24}
-                            src={defaultAvatar}
-                            icon={<UserOutlined />}
-                        />
-                        <span className="user-search-name">
-                            {acc.username}
-                            {acc.email ? ` (${acc.email})` : ''}
-                        </span>
-                    </div>
-                ),
-            }));
-
-            setSearchOptions(options);
-        } catch (e) {
-            console.error('Error searching users:', e);
-            setSearchOptions([]);
-        } finally {
-            setSearchLoading(false);
-        }
-    };
-
-    // ⬇️ ⬇️ ĐỔI CHỖ NÀY NÈ ⬇️ ⬇️
-    const handleSelectUser = (username) => {
-        // Mở trang public profile của user đó
-        navigate(`/users/${encodeURIComponent(username)}`);
-        setSearchValue('');
-        setSearchOptions([]);
-    };
-    // ⬆️ ⬆️ ĐỔI XONG RỒI ⬆️ ⬆️
-
     return (
         <AntHeader className="studymate-header">
             <div className="header-container">
-                {/* Logo */}
                 <Link to="/" className="header-logo">
                     <img src={logoImage} alt="StudyMate Logo" className="logo-image" />
                 </Link>
 
-                {/* Menu */}
                 <Menu
                     mode="horizontal"
                     className="header-menu"
@@ -290,7 +361,7 @@ const Header = () => {
                     items={menuItems}
                 />
 
-                {/* 🔍 User Search */}
+                {/* SEARCH */}
                 <div className="header-user-search">
                     <AutoComplete
                         value={searchValue}
@@ -300,7 +371,7 @@ const Header = () => {
                         notFoundContent={
                             searchLoading ? <Spin size="small" /> : 'Không tìm thấy người dùng'
                         }
-                        dropdownMatchSelectWidth={320}
+                        popupMatchSelectWidth={320}
                     >
                         <Input
                             allowClear
@@ -311,7 +382,6 @@ const Header = () => {
                     </AutoComplete>
                 </div>
 
-                {/* Right Section */}
                 <div className="header-actions">
                     {!user ? (
                         <Space size={12}>
@@ -333,20 +403,18 @@ const Header = () => {
                         </Space>
                     ) : (
                         <Space size={16}>
-                            {/* User Dropdown */}
                             <Dropdown
-                                menu={{ items: userMenuItems }}
-                                trigger={['click']}
+                                menu={dropdownMenuProps}
+                                trigger={["click"]}
                                 placement="bottomRight"
                                 overlayClassName="user-dropdown"
-                                getPopupContainer={(triggerNode) => triggerNode.parentElement}
+                                open={dropdownOpen}
+                                onOpenChange={(open) => setDropdownOpen(open)} // <--- CHỈ DÙNG THẰNG NÀY
                             >
                                 <div
                                     className="user-profile"
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                    }}
+                                    style={{ cursor: "pointer" }}
+                                // ĐÃ XÓA onClick GÂY XUNG ĐỘT
                                 >
                                     {loadingAvatar ? (
                                         <Spin size="small" />
@@ -359,6 +427,7 @@ const Header = () => {
                                             className="user-avatar"
                                         />
                                     )}
+
                                     <div className="user-info">
                                         <Text className="user-name">{displayName}</Text>
                                         <DownOutlined className="dropdown-icon" />
@@ -366,6 +435,7 @@ const Header = () => {
                                 </div>
                             </Dropdown>
                         </Space>
+
                     )}
                 </div>
             </div>

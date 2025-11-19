@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Card, Spinner, Image, Button } from "react-bootstrap";
+import { Spinner, Button } from "react-bootstrap";
 import { useParams, useNavigate } from "react-router-dom";
 import "../styles/account.css";
 import defaultAvatar from "../assets/default-avatar.svg";
@@ -92,69 +92,71 @@ const UserProfilePage = () => {
     return (
         <>
             <Header />
-            <div className="account-page">
-                <div className="container py-4">
-                    <Card className="account-card shadow">
-                        {/* Header giống AccountPage nhưng readonly */}
-                        <div className="d-flex flex-column flex-md-row align-items-center mb-4 account-header">
-                            <div className="position-relative me-md-4 mb-3 mb-md-0">
-                                <div className="avatar-wrapper">
-                                    <Image
-                                        src={imgSrc}
-                                        roundedCircle
-                                        width={130}
-                                        height={130}
-                                        alt="Ảnh đại diện"
-                                        className={`border ${loadingAvatar ? "opacity-50" : ""}`}
-                                        onError={() => setImgSrc(defaultAvatar)}
-                                    />
-                                    {loadingAvatar && (
-                                        <div className="avatar-loading">
-                                            <Spinner animation="border" size="sm" />
-                                        </div>
-                                    )}
+            <div className="profile-container">
+                <div className="profile-card">
+                    {/* ==== CỘT BÊN TRÁI: AVATAR & TÊN ==== */}
+                    <div className="profile-sidebar">
+                        <div className="avatar-zone">
+                            <img
+                                src={imgSrc}
+                                className={`profile-avatar ${loadingAvatar ? "low-opacity" : ""}`}
+                                alt="avatar"
+                                onError={() => setImgSrc(defaultAvatar)}
+                            />
+                            {loadingAvatar && (
+                                <div className="avatar-spinner">
+                                    <Spinner animation="border" size="sm" />
                                 </div>
-                                {/* ❌ KHÔNG cho đổi ảnh, nên không có input upload */}
-                            </div>
+                            )}
+                            {/* ❌ KHÔNG có nút đổi ảnh cho profile công khai */}
+                        </div>
 
-                            <div className="text-center text-md-start">
-                                <h4 className="account-name">{profile.username}</h4>
-                                <p className="text-muted mb-1">{profile.email}</p>
-                                <span className="badge bg-info px-3 py-2">
-                                    ⭐ Điểm tin cậy: {profile.trustScore}
-                                </span>
+                        <h3 className="profile-name">{profile.username}</h3>
+                    </div>
+
+                    {/* ==== CỘT BÊN PHẢI: THÔNG TIN & HÀNH ĐỘNG ==== */}
+                    <div className="profile-main">
+                        {/* Stats - Ẩn coin, chỉ hiện trust score và role */}
+                        <div className="profile-stats">
+                            <div className="stat-item">
+                                <span className="stat-value">⭐ {profile.trustScore ?? "—"}</span>
+                                <span className="stat-label">Trust Score</span>
+                            </div>
+                            <div className="stat-item">
+                                <span className="stat-value">{profile.role || "User"}</span>
+                                <span className="stat-label">Vai trò</span>
                             </div>
                         </div>
 
-                        <hr />
+                        <hr className="divider" />
 
-                        {/* Thông tin chi tiết – chỉ mấy field public */}
-                        <div className="account-details">
-                            <h5 className="detail-title">Thông tin người dùng</h5>
-                            <p>
-                                <strong>Tên tài khoản:</strong> {profile.username}
-                            </p>
-                            <p>
-                                <strong>Email:</strong> {profile.email}
-                            </p>
+                        {/* Thông tin chi tiết */}
+                        <div className="profile-details">
+                            <h5 className="section-title">Thông tin chi tiết</h5>
 
-                            <p className="text-muted fst-italic mt-2">
-                                Đây là trang hồ sơ công khai, bạn không thể chỉnh sửa thông tin
-                                của người dùng này.
-                            </p>
+                            <div className="detail-row">
+                                <strong>Email</strong>
+                                <span>{profile.email}</span>
+                            </div>
+
+                            <div className="detail-block">
+                                <strong>Tiểu sử</strong>
+                                <p className="bio-content">
+                                    {profile.bio || "Chưa cập nhật"}
+                                </p>
+                            </div>
                         </div>
 
-                        {/* Chỉ có nút quay lại, không có update / renew password */}
-                        <div className="d-flex justify-content-end mt-4 gap-2">
-                            <Button
-                                variant="secondary"
+                        {/* Chỉ có nút quay lại, không có nút chỉnh sửa */}
+                        <div className="profile-actions">
+                            <button
+                                className="action-btn action-secondary"
                                 onClick={() => navigate(-1)}
-                                className="btn-back"
                             >
-                                ⬅️ Quay lại
-                            </Button>
+                                Quay lại
+                            </button>
                         </div>
-                    </Card>
+                    </div>
                 </div>
             </div>
         </>

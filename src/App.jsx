@@ -19,11 +19,14 @@ import PackageManagementPage from "./pages/PackageManagementPage.jsx";
 import CreateReportPage from "./pages/CreateReportPage.jsx";
 import ReportManagementPage from "./pages/ReportManagementPage.jsx";
 import UserManagementPage from "./pages/UserManagementPage.jsx";
+import RoomManagementPage from "./pages/RoomManagementPage.jsx";
 import Quiz from "./pages/Quiz.jsx";
 import AdminDashboardPage from "./pages/AdminDashboardPage.jsx";
 import PaymentSuccess from "./pages/PaymentSuccess.jsx";
 import PaymentCancel from "./pages/PaymentCancel.jsx";
 import UserProfilePage from "./pages/UserProfilePage.jsx";
+import AdminRoute from "./components/AdminRoute.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
 // Component Placeholder cho các trang chưa xây dựng (Tạm thời)
 const Placeholder = ({ title }) => (
     <div style={{ backgroundColor: '#f0f8ff', minHeight: '100vh', padding: '100px', textAlign: 'center' }}>
@@ -58,7 +61,7 @@ const App = () => {
         {/* Các trang Điều hướng phụ */}
         <Route path="/rooms" element={<Placeholder title="Danh sách Phòng Học" />} />
         <Route path="/documents" element={<Placeholder title="Kho Tài liệu" />} />
-        <Route path="/pricing" element={<PricingPage />} />
+        <Route path="/pricing" element={<ProtectedRoute><PricingPage /></ProtectedRoute>} />
         <Route path="/payment-success" element={<PaymentSuccess />} />
         <Route path="/payment-cancel" element={<PaymentCancel />} />
         <Route path="/update-account" element={<UpdateAccountPage />} />
@@ -76,12 +79,13 @@ const App = () => {
         <Route path="/contact" element={<Placeholder title="Liên Hệ" />} />
         <Route path="/terms" element={<Placeholder title="Điều Khoản Dịch Vụ" />} />
         <Route path="/faq" element={<Placeholder title="Câu hỏi thường gặp" />} />
-          <Route path="/admin/topics" element={<TopicManagementPage />} />
-          <Route path="/admin/packages" element={<PackageManagementPage />} />
-          <Route path="/create-report" element={<CreateReportPage />} />
-          <Route path="/admin/reports" element={<ReportManagementPage />} />
-          <Route path="/admin/users" element={<UserManagementPage />} />
-          <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+          <Route path="/admin/topics" element={<AdminRoute><TopicManagementPage /></AdminRoute>} />
+          <Route path="/admin/packages" element={<AdminRoute><PackageManagementPage /></AdminRoute>} />
+          <Route path="/create-report" element={<ProtectedRoute><CreateReportPage /></ProtectedRoute>} />
+          <Route path="/admin/reports" element={<AdminRoute><ReportManagementPage /></AdminRoute>} />
+          <Route path="/admin/users" element={<AdminRoute><UserManagementPage /></AdminRoute>} />
+          <Route path="/admin/rooms" element={<AdminRoute><RoomManagementPage /></AdminRoute>} />
+          <Route path="/admin/dashboard" element={<AdminRoute><AdminDashboardPage /></AdminRoute>} />
           <Route path="/users/:username" element={<UserProfilePage />} />
         {/* 404 - Not Found */}
         <Route path="*" element={<Placeholder title="404 - Trang không tồn tại" />} />

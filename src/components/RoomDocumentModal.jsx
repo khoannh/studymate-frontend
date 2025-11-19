@@ -52,10 +52,10 @@ const RoomDocumentModal = ({ show, onHide, roomId }) => {
         setPage(data.pageNumber || 0);
         setPageInput((data.pageNumber || 0) + 1);
       } else {
-        toast.showToast({
-          message: res.message || "Không tải được tài liệu",
-          variant: "warning",
-        });
+        // toast.showToast({
+        //   message: res.message || "Không tải được tài liệu",
+        //   variant: "warning",
+        // });
       }
     } catch (err) {
       toast.showToast({
