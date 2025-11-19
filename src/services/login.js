@@ -3,11 +3,10 @@
 // Uses Vite env variable VITE_API_BASE_URL if provided, otherwise falls back to /api proxy
 
 import axios from 'axios';
+import { getApiBase } from '../utils/apiConfig';
 
 // Use Vite env variable if provided, otherwise default to /api proxy
-const API_BASE = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL)
-  ? import.meta.env.VITE_API_BASE_URL
-  : '/api'; // fallback proxy
+const API_BASE = getApiBase();
 
 /**
  * login - call backend /login endpoint using axios
