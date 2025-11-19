@@ -95,7 +95,7 @@ const Home = () => {
               <Image
                 preview={false}
                 width={200}
-                src="src\assets\logo.png"
+                src="public\logo.png"
                 alt="Minh họa nhóm học tập"
                 className="welcome-img"
               />

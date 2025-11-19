@@ -1,10 +1,10 @@
 import axios from "axios";
 
-const BASE_URL = "http://localhost:8080/api/packages"; // backend URL cố định
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
 
 export async function getAllPackages() {
     try {
-        const res = await axios.get(BASE_URL);
+        const res = await axios.get(`${API_BASE}/api/packages`);
         return res.data;
     } catch (err) {
         console.error("❌ Error fetching packages:", err);
