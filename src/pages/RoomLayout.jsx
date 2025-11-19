@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import '../styles/RoomLayout.css';
+import '../styles/roomlayout.css';
 import Header from '../components/Header';
 import MyRoomSidebar from '../components/MyRoomSidebar';
 import { Button, Spinner } from 'react-bootstrap';
