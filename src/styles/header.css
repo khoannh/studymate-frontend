@@ -1,80 +1,425 @@
-/* ===== HEADER STYLES ===== */
-.studystream-header {
-  background: var(--white);
-  border-bottom: 1px solid var(--gray-200);
+/* ===== VARIABLES ===== */
+:root {
+  --primary-color: #1677ff;
+  --primary-hover: #4096ff;
+  --primary-active: #0958d9;
+  --success-color: #52c41a;
+  --danger-color: #ff4d4f;
+  --text-primary: #262626;
+  --text-secondary: #8c8c8c;
+  --text-tertiary: #bfbfbf;
+  --bg-white: #ffffff;
+  --bg-gray: #fafafa;
+  --border-color: #f0f0f0;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 6px 16px rgba(0, 0, 0, 0.12);
+  --transition-fast: all 0.15s ease;
+  --transition-normal: all 0.2s ease;
+}
+
+/* ===== HEADER CONTAINER ===== */
+.studymate-header {
+  background: var(--bg-white);
   box-shadow: var(--shadow-sm);
-  padding: 1rem 0;
+  padding: 0;
+  height: 72px;
+  line-height: 72px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  border-bottom: 1px solid var(--border-color);
+  will-change: box-shadow;
 }
 
-.studystream-logo {
-  display: flex;
-  align-items: center;
-  text-decoration: none !important;
-  color: var(--gray-800) !important;
-  font-weight: 700;
-  font-size: 1.5rem;
+.studymate-header:hover {
+  box-shadow: var(--shadow-md);
 }
 
-.logo-icon {
-  width: 100px;
-  height: 70px;
-  border-radius: 6px;
+.header-container {
   display: flex;
   align-items: center;
-  justify-content: center;
-  overflow: hidden;
+  justify-content: space-between;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 100%;
+}
+
+/* ===== LOGO SECTION ===== */
+.header-logo {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  transition: var(--transition-fast);
+  padding: 8px;
+  border-radius: 12px;
+  margin-right: 32px;
+}
+
+.header-logo:hover {
+  background: var(--bg-gray);
 }
 
 .logo-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 8px;
+  height: 52px;
+  width: auto;
+  object-fit: contain;
 }
 
-.logo-text {
-  font-weight: 800;
-  color: var(--gray-800);
+/* ===== MENU NAVIGATION ===== */
+.header-menu {
+  flex: 1;
+  border: none !important;
+  background: transparent !important;
+  line-height: 70px;
+  min-width: 0;
 }
 
-.nav-link-studystream {
-  color: var(--gray-600) !important;
-  font-weight: 500;
-  padding: 0.5rem 1rem !important;
-  border-radius: 6px;
-  transition: all 0.2s ease;
+/* Ngăn menu bị re-render gây giựt */
+.header-menu .ant-menu-overflow {
+  pointer-events: auto;
 }
 
-.nav-link-studystream:hover {
-  color: var(--primary-color) !important;
-  background: var(--gray-50);
+.header-menu .ant-menu-overflow-item {
+  pointer-events: auto;
 }
 
-.btn-login {
-  border: 1px solid var(--primary-color);
+/* Icon trong menu */
+.header-menu .ant-menu-item .anticon {
+  font-size: 16px;
+  transition: color 0.15s ease;
+}
+
+.header-menu .ant-menu-item:hover .anticon {
   color: var(--primary-color);
-  background: var(--white);
+}
+
+/* Override Ant Design Menu styles */
+.header-menu .ant-menu-item {
+  font-size: 15px;
   font-weight: 500;
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
-  transition: all 0.2s ease;
+  color: var(--text-secondary);
+  border: none !important;
+  padding: 0 20px;
+  margin: 0 4px;
+  border-radius: 8px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  height: 42px;
+  line-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-menu .ant-menu-item:hover {
+  color: var(--primary-color) !important;
+  background: rgba(22, 119, 255, 0.06) !important;
+}
+
+.header-menu .ant-menu-item-selected {
+  color: var(--primary-color) !important;
+  background: rgba(22, 119, 255, 0.1) !important;
+  font-weight: 600;
+}
+
+.header-menu .ant-menu-item-selected::after {
+  display: none !important;
+}
+
+.header-menu .ant-menu-item a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.header-menu .anticon {
+  font-size: 16px;
+}
+
+/* Remove default Ant Design underlines */
+.header-menu .ant-menu-item::after,
+.header-menu .ant-menu-submenu::after {
+  display: none !important;
+}
+
+/* ===== AUTH ACTIONS ===== */
+.header-actions {
+  display: flex;
+  align-items: center;
+  margin-left: 24px;
+}
+
+/* Login Button */
+.btn-login {
+  font-weight: 500;
+  border-radius: 8px;
+  height: 40px;
+  padding: 0 20px;
+  border-color: var(--border-color);
+  color: var(--text-primary);
+  transition: var(--transition-fast);
 }
 
 .btn-login:hover {
-  background: var(--primary-color);
-  color: var(--white);
+  color: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
+  background: rgba(22, 119, 255, 0.04) !important;
 }
 
+/* Register Button */
 .btn-register {
+  font-weight: 600;
+  border-radius: 8px;
+  height: 40px;
+  padding: 0 24px;
   background: var(--primary-color);
-  border: none;
-  color: var(--white);
-  font-weight: 500;
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
-  transition: all 0.2s ease;
+  border-color: var(--primary-color);
+  box-shadow: 0 2px 0 rgba(22, 119, 255, 0.1);
+  transition: var(--transition-fast);
 }
 
 .btn-register:hover {
-  background: var(--primary-dark);
+  background: var(--primary-hover) !important;
+  border-color: var(--primary-hover) !important;
+}
+
+/* ===== COIN BADGE ===== */
+.coin-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+  border-radius: 20px;
+  text-decoration: none;
+  transition: var(--transition-fast);
+  box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
+}
+
+.coin-badge:hover {
+  box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
+}
+
+.coin-icon {
+  font-size: 18px;
+  color: #d4a017;
+}
+
+.coin-amount {
+  font-size: 15px;
+  font-weight: 700;
+  color: #8b6914;
+  margin: 0;
+  line-height: 1;
+}
+
+/* ===== USER PROFILE ===== */
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 16px 6px 6px;
+  background: var(--bg-gray);
+  border-radius: 24px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  border: 1px solid transparent;
+}
+
+.user-profile:hover {
+  background: var(--bg-white);
+  border-color: var(--primary-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.user-avatar {
+  border: 2px solid var(--bg-white);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.user-profile:hover .user-avatar {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.1);
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1;
+}
+
+.user-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 0;
+}
+
+.dropdown-icon {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  transition: color 0.15s ease, transform 0.2s ease;
+}
+
+/* CSS này của AntD Dropdown SẼ HOẠT ĐỘNG khi state JS thay đổi */
+.ant-dropdown-open .dropdown-icon {
+   transform: rotate(180deg);
+}
+/* .user-profile:hover .dropdown-icon {
+  color: var(--primary-color);
+  transform: rotate(180deg);
+} */
+
+
+/* ===== USER DROPDOWN (CHỈ GIỮ LẠI STYLING) ===== */
+.user-dropdown .ant-dropdown-menu {
+  min-width: 200px;
+  padding: 8px;
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  background: var(--bg-white);
+  /* Xóa các hack animation/transition ở đây */
+}
+
+.user-dropdown .ant-dropdown-menu-item {
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-weight: 500;
+  transition: background-color 0.15s ease;
+  cursor: pointer;
+}
+
+.user-dropdown .ant-dropdown-menu-item:hover {
+  background: rgba(22, 119, 255, 0.06);
+}
+
+.user-dropdown .ant-dropdown-menu-item-divider {
+  margin: 4px 0;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 992px) {
+  .header-container {
+    padding: 0 16px;
+  }
+
+  .header-logo {
+    margin-right: 16px;
+  }
+
+  .logo-image {
+    height: 44px;
+  }
+
+  .header-menu .ant-menu-item {
+    padding: 0 12px;
+  }
+
+  .header-menu .ant-menu-item span:not(.anticon) {
+    display: none;
+  }
+
+  .user-name {
+    display: none;
+  }
+
+  .coin-badge {
+    padding: 6px 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .studymate-header {
+    height: 64px;
+    line-height: 64px;
+  }
+
+  .header-menu {
+    line-height: 62px;
+  }
+
+  .logo-image {
+    height: 40px;
+  }
+
+  .coin-amount {
+    font-size: 13px;
+  }
+
+  .btn-login,
+  .btn-register {
+    height: 36px;
+    font-size: 14px;
+  }
+}
+
+/* ===== ĐÃ XÓA TOÀN BỘ KHỐI "NO ANIMATION..." HACK ===== */
+/* Các quy tắc CSS xung đột !important đã bị xóa */
+
+
+/* ===== PERFORMANCE OPTIMIZATION ===== */
+/* Sử dụng GPU acceleration cho các element có animation */
+.user-profile,
+.header-logo,
+.coin-badge,
+.btn-login,
+.btn-register,
+.header-menu .ant-menu-item {
+  will-change: auto;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Tắt pointer events khi không cần để tránh re-render */
+.header-menu .ant-menu-item a {
+  pointer-events: auto;
+}
+
+/* Ngăn text selection gây giựt */
+.user-profile,
+.header-menu .ant-menu-item,
+.coin-badge {
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+/* ===== USER SEARCH IN HEADER ===== */
+.header-user-search {
+    margin-left: 24px;
+    margin-right: 24px;
+    min-width: 260px;
+    max-width: 320px;
+}
+
+.header-user-search .ant-input-affix-wrapper {
+    border-radius: 999px;
+}
+
+.user-search-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.user-search-name {
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 220px;
+}
+
+/* Responsive: thu nhỏ search trên màn nhỏ */
+@media (max-width: 992px) {
+    .header-user-search {
+        display: none;
+    }
 }

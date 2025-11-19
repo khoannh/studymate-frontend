@@ -1,0 +1,466 @@
+/* =============== HERO SECTION (Light Version) =============== */
+.pricing-hero {
+    /* ĐỔI MỚI: Nền gradient tối -> Nền xanh nhạt, nhẹ nhàng */
+    background: #f0f8ff;
+    color: #052c4d;
+    /* Chữ màu xanh đậm */
+    padding: 80px 0 64px;
+    text-align: center;
+    position: relative;
+}
+
+.hero-glow {
+    /* ĐỔI MỚI: Bỏ hiệu ứng glow để nhẹ nhàng hơn */
+    display: none;
+}
+
+.hero-title {
+    font-size: 3rem;
+    letter-spacing: 1.5px;
+    /* ĐỔI MỚI: Dùng lại gradient Xanh-Cam cho nổi bật */
+    background: linear-gradient(90deg, #0077b6, #f77f00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero-subtitle {
+    /* ĐỔI MỚI: Chữ xám đậm dễ đọc trên nền sáng */
+    color: #475569;
+    font-size: 18px;
+    max-width: 680px;
+    margin: 12px auto 0;
+    line-height: 1.6;
+}
+
+.hero-tags {
+    display: inline-flex;
+    gap: 12px;
+    margin-top: 28px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    /* ĐỔI MỚI: Nền xanh nhạt (giống pill) */
+    background: rgba(0, 180, 212, 0.1);
+    border: 1px solid rgba(0, 180, 212, 0.2);
+}
+
+.hero-tags span {
+    font-size: 13px;
+    font-weight: 600;
+    /* ĐỔI MỚI: Chữ màu xanh đậm */
+    color: #0077b6;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* =============== WRAPPER =============== */
+.pricing-wrapper {
+    /* ĐỔI MỚI: Dùng nền trắng/xám siêu nhạt cho sạch sẽ */
+    background: #f8f9fa;
+    margin-top: -30px;
+    padding-top: 70px;
+    position: relative;
+    z-index: 1;
+}
+
+/* ĐỔI MỚI: Trả lại đúng nghĩa gradient cho class này */
+.text-gradient {
+    background: linear-gradient(90deg, #0077b6, #f77f00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* =============== PACKAGE CARDS =============== */
+.pricing-card-wrapper {
+    height: 100%;
+}
+
+.package-card {
+    background: #ffffff;
+    /* Nền trắng tinh */
+    border-radius: 22px;
+    padding: 32px 26px 26px;
+    border: 1px solid #e2e8f0;
+    /* Border xám nhạt */
+    /* ĐỔI MỚI: Giảm bóng mờ (shadow) cho nhẹ hơn */
+    box-shadow: 0 10px 25px -15px rgba(0, 131, 167, 0.15);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    position: relative;
+    /* ĐỔI MỚI: Xóa dòng này để icon không bị cắt */
+    /* overflow: hidden; */
+}
+
+.package-card::after {
+    display: none;
+    /* Bỏ gradient overlay */
+}
+
+.package-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px -20px rgba(0, 149, 199, 0.3);
+}
+
+.package-icon {
+    font-size: 58px;
+    color: #ffffff;
+    /* ĐỔI MỚI: Bỏ gradient, dùng nền xanh solid */
+    background: #007bff;
+    width: 92px;
+    height: 92px;
+    border-radius: 28px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: -65px;
+    margin-bottom: 16px;
+    box-shadow: 0 16px 28px rgba(0, 123, 255, 0.2);
+}
+
+.package-card .text-primary {
+    color: #052c4d !important;
+    /* Màu xanh đậm cho tiêu đề */
+}
+
+.package-card .text-success {
+    color: #f77f00 !important;
+    /* Màu cam cho giá tiền */
+}
+
+.token-pill .badge {
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-weight: 600;
+    background: rgba(0, 188, 212, 0.12) !important;
+    color: #0097b2 !important;
+    border: 1px solid rgba(0, 188, 212, 0.25);
+}
+
+.buy-btn {
+    /* ĐỔI MỚI: Bỏ gradient, dùng nền xanh solid */
+    background: #007bff;
+    border: none;
+    padding: 12px;
+    font-weight: 600;
+    font-size: 16px;
+    color: #ffffff;
+    transition: all 0.25s ease;
+    letter-spacing: 0.5px;
+    box-shadow: 0 10px 25px -10px rgba(0, 123, 255, 0.4);
+}
+
+.buy-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.buy-btn:hover:not(:disabled) {
+    background: #0069d9;
+    /* Đậm hơn khi hover */
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 12px 28px -10px rgba(0, 105, 217, 0.6);
+}
+
+/* =============== PERKS =============== */
+.pricing-perks {
+    margin-top: 72px;
+}
+
+.perk-card {
+    background: #ffffff;
+    /* Nền trắng */
+    border-radius: 20px;
+    padding: 26px 24px;
+    /* ĐỔI MỚI: Shadow nhẹ hơn */
+    box-shadow: 0 15px 30px -20px rgba(15, 23, 42, 0.15);
+    border: 1px solid #e2e8f0;
+    height: 100%;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.perk-icon {
+    font-size: 28px;
+    /* ĐỔI MỚI: Đồng bộ màu cam */
+    color: #f77f00;
+    background: rgba(247, 127, 0, 0.1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    margin-bottom: 6px;
+}
+
+.perk-card h5 {
+    font-weight: 700;
+    font-size: 18px;
+    color: #052c4d;
+    /* Xanh đậm */
+}
+
+.perk-card p {
+    color: #475569;
+    font-size: 15px;
+    margin-bottom: 0;
+    line-height: 1.6;
+}
+
+/* =============== MODAL (Light Version) =============== */
+.payment-modal-dialog {
+    max-width: 720px;
+}
+
+.payment-modal {
+    /* ĐỔI MỚI: Nền trắng, chữ đen */
+    background: #ffffff;
+    border-radius: 28px;
+    color: #0f172a;
+    /* Chữ đen/xanh đậm */
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+}
+
+.payment-modal__hero {
+    padding: 26px 32px 18px;
+    /* ĐỔI MỚI: Nền xanh nhạt (giống hero) */
+    background: #f0f8ff;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.payment-modal__hero .label {
+    display: inline-flex;
+    padding: 6px 14px;
+    border-radius: 999px;
+    /* ĐỔI MỚI: Nền xám nhạt, chữ xám đậm */
+    background: rgba(0, 0, 0, 0.05);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #475569;
+}
+
+.payment-modal__hero h3 {
+    margin-top: 14px;
+    margin-bottom: 6px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #052c4d;
+    /* Chữ xanh đậm */
+}
+
+.payment-modal__hero p {
+    color: #475569;
+    /* Chữ xám */
+    margin-bottom: 0;
+}
+
+.payment-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px;
+}
+
+.summary-card {
+    /* ĐỔI MỚI: Nền xám siêu nhạt */
+    background: #f8f9fa;
+    border-radius: 18px;
+    padding: 16px 18px;
+    border: 1px solid #e2e8f0;
+}
+
+.summary-card .label {
+    display: block;
+    font-size: 12px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: #64748b;
+    /* Chữ xám */
+    margin-bottom: 4px;
+}
+
+.summary-card .value {
+    font-weight: 600;
+    font-size: 18px;
+    color: #0f172a;
+    /* Chữ đen */
+}
+
+.summary-card .value.price {
+    color: #f77f00;
+    /* Chữ cam */
+}
+
+.neon-alert {
+    background: rgba(255, 77, 109, 0.15);
+    color: #ff9aa7;
+    border: 1px solid rgba(255, 138, 138, 0.35);
+    border-radius: 14px;
+}
+
+.pre-checkout {
+    text-align: center;
+    color: #475569;
+}
+
+/* ĐỔI MỚI: Nút chính (ko gradient) */
+.btn-gradient {
+    background: #007bff;
+    border: none;
+    padding: 12px 26px;
+    font-weight: 600;
+    color: #fff;
+    border-radius: 999px;
+    box-shadow: 0 10px 25px -10px rgba(0, 123, 255, 0.5);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.btn-gradient:hover {
+    background: #0069d9;
+    transform: translateY(-1px) scale(1.02);
+    box-shadow: 0 12px 30px -10px rgba(0, 105, 217, 0.7);
+    color: #fff;
+}
+
+/* ĐỔI MỚI: Nút phụ (ghost) cho nền sáng */
+.btn-ghost {
+    padding: 12px 24px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    background: #ffffff;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.btn-ghost:hover {
+    background: #f8f9fa;
+    transform: translateY(-1px);
+}
+
+.secure-note {
+    font-size: 13px;
+    color: #475569;
+}
+
+.checkout-result {
+    text-align: center;
+    color: #475569;
+}
+
+.qr-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.qr-zone img {
+    width: 210px;
+    height: 210px;
+    border-radius: 28px;
+    /* ĐỔI MỚI: Nền trắng, viền xám */
+    border: 1px solid #e2e8f0;
+    padding: 12px;
+    background: #ffffff;
+    box-shadow: 0 15px 30px -15px rgba(15, 23, 42, 0.15);
+}
+
+.qr-hint {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 0;
+}
+
+.cta-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+}
+
+.payment-bank-info {
+    margin-top: 28px;
+    /* ĐỔI MỚI: Nền xám nhạt */
+    background: #f8f9fa;
+    border-radius: 18px;
+    padding: 18px;
+    border: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #e2e8f0;
+    gap: 14px;
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-row span {
+    font-size: 13px;
+    text-transform: uppercase;
+    color: #64748b;
+    letter-spacing: 0.6px;
+}
+
+.info-row strong {
+    font-size: 16px;
+    color: #0f172a;
+    word-break: break-all;
+}
+
+/* ĐỔI MỚI: Nổi bật nội dung chuyển khoản bằng màu cam */
+.info-row:last-child strong {
+    color: #f77f00;
+}
+
+.qr-fallback {
+    background: #f8f9fa;
+    border-radius: 20px;
+    padding: 36px 24px;
+    border: 1px dashed #cbd5e1;
+    width: 100%;
+}
+
+/* Spinner overrides */
+.spinner-border {
+    /* ĐỔI MỚI: Spinner màu xanh đậm (trên nền sáng) */
+    color: #007bff !important;
+}
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 2.4rem;
+    }
+
+    .hero-tags {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .package-card {
+        padding: 28px 22px 22px;
+    }
+
+    .payment-modal__hero {
+        text-align: center;
+    }
+
+    .payment-bank-info {
+        padding: 16px;
+    }
+
+    .info-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

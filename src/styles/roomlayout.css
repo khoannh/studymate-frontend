@@ -1,0 +1,202 @@
+.room-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: #f5f6fa;
+  overflow: hidden;
+}
+
+/* Header */
+.room-header {
+  background: #fff;
+  padding: 10px 20px;
+  border-bottom: 2px solid #f4f4f4;
+}
+
+/* Tổng layout */
+.room-body {
+  display: flex;
+  flex-grow: 1;
+  gap: 16px;
+  overflow: hidden;
+}
+
+/* 3 cột độc lập, không chồng lấn nhau */
+.room-column {
+  width: 250px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.chat-column {
+  flex: 1;               /* chiếm phần còn lại */
+  min-width: 0;          /* tránh overflow flex bug */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;      /* tránh tràn ra ngoài */
+}
+
+.right-column {
+  width: 280px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  overflow-y: auto; /* ✅ Cho phép cuộn dọc riêng aside */
+  overflow-x: hidden;
+  background: #fff;
+  border-radius: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: #ccc #f9f9f9;
+}
+/* Thanh cuộn cho Chrome, Edge, Safari */
+.right-column::-webkit-scrollbar {
+  width: 6px;
+}
+
+.right-column::-webkit-scrollbar-track {
+  background: #f9f9f9;
+  border-radius: 10px;
+}
+
+.right-column::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 10px;
+  transition: background 0.3s;
+}
+
+.right-column::-webkit-scrollbar-thumb:hover {
+  background: #999;
+}
+
+.chat-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  word-wrap: break-word;   /* xuống dòng khi quá dài */
+  overflow-wrap: break-word;
+}
+
+/* Tin nhắn không được phép đè layout */
+.chat-bubble {
+  max-width: 80%;          /* chỉ chiếm 80% chiều ngang chat */
+  word-break: break-word;  /* cắt từ dài */
+  white-space: pre-wrap;   /* xuống dòng theo nội dung */
+}
+
+/* Custom button */
+.btn-custom-orange {
+  background-color: #ff5f13 !important;
+  border-color: #ff5f13 !important;
+  color: #fff !important;
+}
+.btn-custom-orange:hover {
+  background-color: #e6540f !important;
+}
+
+/* Welcome Page */
+.welcome-img {
+  width: 160px;
+  opacity: 0.9;
+}
+
+
+/* --- TIỆN ÍCH (UTILITY GRID) --- */
+.room-utilities {
+  border-top: 1px solid #eee;
+  padding-top: 1rem;
+}
+
+.utilities-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.8rem;
+}
+
+.utility-item {
+  background: #f9f9f9;
+  border-radius: 12px;
+  padding: 12px 6px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+
+.utility-item i {
+  font-size: 1.6rem;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.utility-item span {
+  font-size: 0.8rem;
+  color: #555;
+  font-weight: 500;
+}
+
+.utility-item:hover {
+  transform: translateY(-3px);
+  background: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+}
+
+.utility-item:hover i {
+  transform: scale(1.1);
+}
+
+/* --- PHẦN THÔNG TIN PHÒNG --- */
+.room-info {
+  padding: 0.5rem 0;
+}
+
+.room-info-box {
+  background-color: #fdfdfd;
+  border: 1px solid #e7e7e7;
+  border-radius: 14px;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.room-info-box:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+}
+
+.room-info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.room-info-item:last-child {
+  border-bottom: none;
+}
+
+.room-info-item .label {
+  font-weight: 600;
+  color: #555;
+  font-size: 0.9rem;
+}
+
+.room-info-item .value {
+  text-align: right;
+  color: #333;
+  font-size: 0.9rem;
+  max-width: 60%;
+  word-break: break-word;
+}
+
+.room-info-item .value.text-muted {
+  color: #777;
+}

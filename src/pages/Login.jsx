@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { Container, Row, Col, Card, Form, Button, Alert } from 'react-bootstrap';
+import { Container, Row, Col, Card, Form, Button } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import '../styles/login.css';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { useToast } from '../context/ToastContext';
+import { isSuccessResponse } from '../utils/apiHelpers';
 
 const Login = () => {
     const [formData, setFormData] = useState({
@@ -13,6 +15,7 @@ const Login = () => {
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const toast = useToast();
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
@@ -20,7 +23,6 @@ const Login = () => {
             ...prev,
             [name]: value
         }));
-        // Clear error when user starts typing
         if (error) setError('');
     };
 
@@ -33,21 +35,25 @@ const Login = () => {
         setError('');
 
         try {
-            // Validate form
             if (!formData.username || !formData.password) {
-                setError('Please fill in all fields');
+                setError('Vui lòng nhập đầy đủ thông tin');
+                toast.showToast({ message: 'Vui lòng nhập đầy đủ thông tin', variant: 'danger', duration: 3000 });
                 return;
             }
 
-            // Call login from context (mocked)
             if (!login) throw new Error('Auth not available');
-            await login({ username: formData.username, password: formData.password });
+            const apiResp = await login({ username: formData.username, password: formData.password });
 
-            // Redirect to home after login
-            navigate('/');
+            const success = isSuccessResponse(apiResp);
+            const message = (apiResp && apiResp.message) || (success ? 'Đăng nhập thành công' : 'Đăng nhập thất bại');
+            toast.showToast({ message, variant: success ? 'success' : 'danger', duration: 3000 });
+
+            if (success) {
+                setTimeout(() => navigate('/'), 700);
+            }
 
         } catch (err) {
-            setError('Username or password is incorrect');
+            setError('Tên đăng nhập hoặc mật khẩu không đúng');
         } finally {
             setIsLoading(false);
         }
@@ -60,46 +66,39 @@ const Login = () => {
                     <Col md={6} lg={5} xl={4}>
                         <Card className="login-card shadow-lg border-0">
                             <Card.Body className="p-4">
-                                {/* Back to Home Button */}
+
+                                {/* Nút quay lại trang chủ */}
                                 <div className="text-start mb-3">
                                     <Link to="/" className="back-home-btn">
                                         <i className="bi bi-arrow-left me-2"></i>
-                                        Back to Home
+                                        Trở về trang chủ
                                     </Link>
                                 </div>
 
-                                {/* Header */}
+                                {/* Tiêu đề */}
                                 <div className="text-center mb-4">
                                     <div className="login-icon mb-3">
                                         <i className="bi bi-person-circle"></i>
                                     </div>
-                                    <h2 className="login-title">Sign in</h2>
+                                    <h2 className="login-title">Đăng nhập</h2>
                                     <p className="login-subtitle text-muted">
-                                        Welcome back to StudyMate
+                                        Vui lòng đăng nhập để tiếp tục sử dụng hệ thống.
                                     </p>
                                 </div>
 
-                                {/* Error Alert */}
-                                {error && (
-                                    <Alert variant="danger" className="alert-custom">
-                                        <i className="bi bi-exclamation-triangle me-2"></i>
-                                        {error}
-                                    </Alert>
-                                )}
-
-                                {/* Login Form */}
+                                {/* Form đăng nhập */}
                                 <Form onSubmit={handleSubmit}>
                                     <Form.Group className="mb-3">
                                         <Form.Label className="form-label-custom">
                                             <i className="bi bi-person me-2"></i>
-                                            Username
+                                            Tên đăng nhập
                                         </Form.Label>
                                         <Form.Control
                                             type="text"
                                             name="username"
                                             value={formData.username}
                                             onChange={handleInputChange}
-                                            placeholder="Enter your username"
+                                            placeholder="Nhập tên đăng nhập"
                                             className="form-input-custom"
                                             required
                                         />
@@ -108,7 +107,7 @@ const Login = () => {
                                     <Form.Group className="mb-3">
                                         <Form.Label className="form-label-custom">
                                             <i className="bi bi-lock me-2"></i>
-                                            Password
+                                            Mật khẩu
                                         </Form.Label>
                                         <div className="password-input-wrapper">
                                             <Form.Control
@@ -116,7 +115,7 @@ const Login = () => {
                                                 name="password"
                                                 value={formData.password}
                                                 onChange={handleInputChange}
-                                                placeholder="Enter your password"
+                                                placeholder="Nhập mật khẩu"
                                                 className="form-input-custom password-input"
                                                 required
                                             />
@@ -131,20 +130,20 @@ const Login = () => {
                                         </div>
                                     </Form.Group>
 
-                                    {/* Remember me & Forgot password */}
+                                    {/* Ghi nhớ & Quên mật khẩu */}
                                     <div className="d-flex justify-content-between align-items-center mb-4">
                                         <Form.Check
                                             type="checkbox"
                                             id="remember-me"
-                                            label="Remember me"
+                                            label="Ghi nhớ đăng nhập"
                                             className="remember-checkbox"
                                         />
                                         <Link to="/forgot-password" className="forgot-link">
-                                            Forgot password?
+                                            Quên mật khẩu?
                                         </Link>
                                     </div>
 
-                                    {/* Login Button */}
+                                    {/* Nút đăng nhập */}
                                     <Button
                                         type="submit"
                                         className="btn-login-primary w-100 mb-3"
@@ -153,34 +152,34 @@ const Login = () => {
                                         {isLoading ? (
                                             <>
                                                 <span className="spinner-border spinner-border-sm me-2" role="status"></span>
-                                                Signing in...
+                                                Đang đăng nhập...
                                             </>
                                         ) : (
                                             <>
                                                 <i className="bi bi-box-arrow-in-right me-2"></i>
-                                                Sign In
+                                                Đăng nhập
                                             </>
                                         )}
                                     </Button>
 
-                                    {/* Divider */}
+                                    {/* Đường kẻ phân tách
                                     <div className="divider">
-                                        <span>or</span>
+                                        <span>hoặc</span>
                                     </div>
 
-                                    {/* Social Login */}
-                                    <div className="social-login mb-3">
+                                    {/* Đăng nhập với Google */}
+                                    {/* <div className="social-login mb-3">
                                         <Button variant="outline-secondary" className="social-btn w-100">
                                             <i className="bi bi-google me-2"></i>
-                                            Sign in with Google
+                                            Đăng nhập với Google
                                         </Button>
-                                    </div>
+                                    </div> */} 
 
-                                    {/* Register Link */}
+                                    {/* Liên kết đăng ký */}
                                     <div className="text-center">
-                                        <span className="text-muted">Don't have an account? </span>
+                                        <span className="text-muted">Chưa có tài khoản? </span>
                                         <Link to="/register" className="register-link">
-                                            Sign up now
+                                            Đăng ký ngay
                                         </Link>
                                     </div>
                                 </Form>

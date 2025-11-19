@@ -1,0 +1,30 @@
+.modal-content {
+  border-radius: 16px !important;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
+}
+
+.modal-title {
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: #333;
+}
+
+.form-label {
+  font-weight: 600;
+  color: #444;
+}
+
+.form-control:focus {
+  border-color: #198754;
+  box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.2);
+}
+
+button.btn-success {
+  background: linear-gradient(90deg, #198754, #28a745);
+  border: none;
+  font-weight: 600;
+}
+button.btn-success:hover {
+  background: linear-gradient(90deg, #157347, #1e954b);
+  box-shadow: 0 3px 10px rgba(25, 135, 84, 0.3);
+}
