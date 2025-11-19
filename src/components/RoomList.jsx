@@ -145,7 +145,14 @@ const RoomList = ({ refreshSignal = 0 }) => {
 
 
   // handleJoinRoom: public joins immediately, private opens pw modal
-  const handleJoinRoom = (roomId, isPublic, roomMeta = null) => {
+  const handleJoinRoom = (roomId, isPublic, roomMeta = null, isActive = true) => {
+    if (!isActive) {
+      toast.showToast({
+        message: 'Phòng này đã bị vô hiệu hóa. Không thể tham gia.',
+        variant: 'warning',
+      });
+      return;
+    }
     requireLogin(async () => {
       if (isPublic) {
         try {
@@ -276,7 +283,12 @@ const RoomList = ({ refreshSignal = 0 }) => {
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 18 }}>
                   <div>
-                    <Title level={4} style={{ margin: 0 }}>{r.roomName || r.name}</Title>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                      <Title level={4} style={{ margin: 0 }}>{r.roomName || r.name}</Title>
+                      {!(r.active !== undefined ? r.active : r.isActive) && (
+                        <Tag color="warning" style={{ margin: 0 }}>Đã vô hiệu hóa</Tag>
+                      )}
+                    </div>
                     <Text type="secondary" style={{ fontSize: 14 }}>{r.topic || 'Chưa có chủ đề'}</Text>
                   </div>
 
@@ -301,8 +313,8 @@ const RoomList = ({ refreshSignal = 0 }) => {
                   <Button
                     type={r.joined ? 'default' : 'primary'}
                     size="large"
-                    onClick={() => handleJoinRoom(r.roomID || r.id || r.roomId, r.public, { roomName: r.roomName })}
-                    disabled={r.joined}
+                    onClick={() => handleJoinRoom(r.roomID || r.id || r.roomId, r.public, { roomName: r.roomName }, r.active !== undefined ? r.active : r.isActive)}
+                    disabled={r.joined || !(r.active !== undefined ? r.active : r.isActive)}
                     style={
                       r.joined
                         ? {
@@ -311,10 +323,16 @@ const RoomList = ({ refreshSignal = 0 }) => {
                           color: '#389e0d',
                           fontWeight: 600,
                         }
+                        : !(r.active !== undefined ? r.active : r.isActive)
+                        ? {
+                          backgroundColor: '#f5f5f5',
+                          borderColor: '#d9d9d9',
+                          color: '#bfbfbf',
+                        }
                         : {}
                     }
                   >
-                    {r.joined ? 'Đã tham gia' : 'Tham gia'}
+                    {r.joined ? 'Đã tham gia' : !(r.active !== undefined ? r.active : r.isActive) ? 'Đã vô hiệu hóa' : 'Tham gia'}
                   </Button>
                 </div>
               </Card>
@@ -382,11 +400,14 @@ const RoomList = ({ refreshSignal = 0 }) => {
           selectedRoom && (
             <div style={{ lineHeight: 1.6 }}>
               <div style={{ marginBottom: 20 }}>
-                <Space align="center" size={12}>
+                <Space align="center" size={12} wrap>
                   <Title level={3} style={{ margin: 0, fontWeight: 600 }}>{selectedRoom.roomName || selectedRoom.name}</Title>
                   <Tag color={selectedRoom.public ? 'green' : 'volcano'} icon={selectedRoom.public ? <GlobalOutlined /> : <LockFilled />} style={{ fontWeight: 500 }}>
                     {selectedRoom.public ? 'Công khai' : 'Riêng tư'}
                   </Tag>
+                  {!(selectedRoom.active !== undefined ? selectedRoom.active : selectedRoom.isActive) && (
+                    <Tag color="warning" style={{ fontWeight: 500 }}>Đã vô hiệu hóa</Tag>
+                  )}
                 </Space>
               </div>
 
@@ -438,22 +459,30 @@ const RoomList = ({ refreshSignal = 0 }) => {
                 </div>
               </div>
 
+              {!(selectedRoom.active !== undefined ? selectedRoom.active : selectedRoom.isActive) && (
+                <div style={{ marginBottom: 20, padding: 12, background: '#fff7e6', border: '1px solid #ffd591', borderRadius: 8 }}>
+                  <Text type="warning" strong>
+                    ⚠️ Phòng này đã bị admin vô hiệu hóa. Không thể tham gia phòng.
+                  </Text>
+                </div>
+              )}
               <div style={{ textAlign: 'right' }}>
                 <Button
                   type={selectedRoom.joined ? 'default' : 'primary'}
                   size="large"
-                  onClick={() => handleJoinRoom(selectedRoom.roomID || selectedRoom.id, selectedRoom.public, { roomName: selectedRoom.roomName })}
+                  onClick={() => handleJoinRoom(selectedRoom.roomID || selectedRoom.id, selectedRoom.public, { roomName: selectedRoom.roomName }, selectedRoom.active !== undefined ? selectedRoom.active : selectedRoom.isActive)}
                   loading={modalLoading}
-                  disabled={selectedRoom.joined}
+                  disabled={selectedRoom.joined || !(selectedRoom.active !== undefined ? selectedRoom.active : selectedRoom.isActive)}
                   style={{
                     borderRadius: 8,
                     fontWeight: 600,
                     minWidth: 140,
                     boxShadow: '0 2px 0 rgba(22, 119, 255, 0.1)',
-                    ...(selectedRoom.joined ? { backgroundColor: '#e6f7e6', borderColor: '#52c41a', color: '#389e0d' } : {})
+                    ...(selectedRoom.joined ? { backgroundColor: '#e6f7e6', borderColor: '#52c41a', color: '#389e0d' } : {}),
+                    ...(!(selectedRoom.active !== undefined ? selectedRoom.active : selectedRoom.isActive) ? { backgroundColor: '#f5f5f5', borderColor: '#d9d9d9', color: '#bfbfbf' } : {})
                   }}
                 >
-                  {selectedRoom.joined ? 'Đã tham gia' : modalLoading ? 'Đang tham gia...' : 'Tham gia ngay'}
+                  {selectedRoom.joined ? 'Đã tham gia' : !(selectedRoom.active !== undefined ? selectedRoom.active : selectedRoom.isActive) ? 'Đã vô hiệu hóa' : modalLoading ? 'Đang tham gia...' : 'Tham gia ngay'}
                 </Button>
               </div>
             </div>

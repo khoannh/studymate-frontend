@@ -109,6 +109,26 @@ export const kickMember = async (roomId, memberId) => {
   }
 };
 
+// ✅ Cập nhật trạng thái phòng (vô hiệu hóa/kích hoạt)
+export const updateRoomStatus = async (roomId, isActive) => {
+  try {
+    const res = await axios.put(
+      `${API_BASE}/room-management/room/${roomId}/status`,
+      null,
+      { 
+        params: { isActive },
+        headers: buildAuthHeader() 
+      }
+    );
+    return res.data;
+  } catch (err) {
+    if (err.response && err.response.data) return err.response.data;
+    if (err.request)
+      return { code: -1, message: "No response from server", result: null };
+    return { code: -2, message: err.message, result: null };
+  }
+};
+
 
 
 

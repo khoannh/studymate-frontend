@@ -84,10 +84,23 @@ export async function updateReport(id, updateData, bearerToken) {
         if (updateData.content) body.content = updateData.content;
         if (updateData.status) body.status = updateData.status;
 
+        console.log("📤 [updateReport] Request:", { id, body, headers: { ...headers, Authorization: headers.Authorization ? 'Bearer ***' : undefined } });
         const res = await axios.put(`${API_BASE}/report-management/reports/${id}`, body, { headers });
+        console.log("📥 [updateReport] Response:", res);
+        console.log("📥 [updateReport] Response data:", res.data);
+        console.log("📥 [updateReport] Response status:", res.status);
+        // Return the response data directly
         return res.data;
     } catch (err) {
-        if (err.response?.data) return err.response.data;
-        return { code: -1, message: "Update report failed", result: null };
+        console.error("❌ [updateReport] Error:", err);
+        console.error("❌ [updateReport] Error response:", err.response);
+        // If it's an error response, return the error data
+        if (err.response?.data) {
+            console.log("❌ [updateReport] Error response data:", err.response.data);
+            // Return error response data so caller can check the code
+            return err.response.data;
+        }
+        // For network errors or other issues, return error object
+        throw err;
     }
 }

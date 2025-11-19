@@ -222,3 +222,33 @@ export async function getCurrentTrustScore(bearerToken) {
         return { code: -1, message: "Get trust score failed", result: null };
     }
 }
+
+// ⭐ Tăng điểm tin cậy (Like)
+export async function incrementTrustScore(accountId, by = 5, reason = "like_rating", bearerToken) {
+    try {
+        const headers = buildHeaders(bearerToken);
+        headers['Content-Type'] = 'application/json';
+        
+        const url = `${API_BASE}/api/v1/accounts/${accountId}/trust-score/increment`;
+        const res = await axios.patch(url, { by, reason }, { headers });
+        return res.data;
+    } catch (err) {
+        if (err.response?.data) return err.response.data;
+        return { code: -1, message: "Increment trust score failed", result: null };
+    }
+}
+
+// ⭐ Giảm điểm tin cậy (Dislike)
+export async function decrementTrustScore(accountId, by = 5, reason = "dislike_rating", bearerToken) {
+    try {
+        const headers = buildHeaders(bearerToken);
+        headers['Content-Type'] = 'application/json';
+        
+        const url = `${API_BASE}/api/v1/accounts/${accountId}/trust-score/decrement`;
+        const res = await axios.patch(url, { by, reason }, { headers });
+        return res.data;
+    } catch (err) {
+        if (err.response?.data) return err.response.data;
+        return { code: -1, message: "Decrement trust score failed", result: null };
+    }
+}
