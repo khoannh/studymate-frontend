@@ -179,7 +179,7 @@ const AdminDashboardPage = () => {
                     </Col>
                     <Col md={3}>
                         <Card className="shadow-sm p-3 text-center">
-                            <h6>📝 Tổng lượt giao dịch đã thành công</h6>
+                            <h6>📝 Tổng lượt giao dịch thành công</h6>
                             <h2 className="fw-bold text-info">{stats.totalPaidTransactions}</h2>
                             <Badge bg="light" text="dark">Từ giao dịch đã thanh toán</Badge>
                         </Card>
