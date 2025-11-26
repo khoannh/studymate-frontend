@@ -154,28 +154,33 @@ const AdminDashboardPage = () => {
                 </div>
 
                 <Row className="g-3">
-                    <Col md={4}>
+                    <Col md={3}>
                         <Card className="shadow-sm p-3 text-center">
                             <h6>👥 Tổng người dùng</h6>
                             <h2 className="fw-bold text-primary">{stats.totalUsers}</h2>
                             <Badge bg="light" text="dark">{compareRate.user}% so với trước</Badge>
                         </Card>
                     </Col>
-
-                    <Col md={4}>
+                    <Col md={3}>
                         <Card className="shadow-sm p-3 text-center">
                             <h6>🏠 Tổng phòng</h6>
                             <h2 className="fw-bold text-success">{stats.totalRooms}</h2>
                             <Badge bg="light" text="dark">{compareRate.room}% so với trước</Badge>
                         </Card>
                     </Col>
-
-                    <Col md={4}>
+                    <Col md={3}>
                         <Card className="shadow-sm p-3 text-center">
                             <h6>💰 Tổng doanh thu</h6>
                             <h2 className="fw-bold text-warning">
                                 {stats.totalRevenue ? new Intl.NumberFormat('vi-VN').format(stats.totalRevenue) : 0} đ
                             </h2>
+                            <Badge bg="light" text="dark">Từ giao dịch đã thanh toán</Badge>
+                        </Card>
+                    </Col>
+                    <Col md={3}>
+                        <Card className="shadow-sm p-3 text-center">
+                            <h6>📝 Tổng lượt giao dịch đã thành công</h6>
+                            <h2 className="fw-bold text-info">{stats.totalPaidTransactions}</h2>
                             <Badge bg="light" text="dark">Từ giao dịch đã thanh toán</Badge>
                         </Card>
                     </Col>
